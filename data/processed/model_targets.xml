@@ -11,13 +11,26 @@
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment id="lp" name="lipid particle" constant="true"/>
       <compartment id="c" name="cytoplasm" constant="true"/>
+      <compartment id="lp" name="lipid particle" constant="true"/>
       <compartment id="ce" name="cell envelope" constant="true"/>
       <compartment id="erm" name="endoplasmic reticulum membrane" constant="true"/>
       <compartment id="mm" name="mitochondrial membrane" constant="true"/>
     </listOfCompartments>
     <listOfSpecies>
+      <species metaid="meta_M_ax_astax" id="M_ax_astax" name="(3S,3&apos;S)-astaxanthin" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" fbc:charge="0" fbc:chemicalFormula="C40H52O4">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_M_ax_astax">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/metacyc.compound/CPD-7847"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
       <species metaid="meta_M_m_0100" sboTerm="SBO:0000649" id="M_m_0100" name="1-monoglyceride backbone" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" fbc:charge="0" fbc:chemicalFormula="C3H6O2"/>
       <species metaid="meta_M_m_0102" sboTerm="SBO:0000649" id="M_m_0102" name="C18:2 chain" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" fbc:charge="0"/>
       <species metaid="meta_M_m_0103" sboTerm="SBO:0000649" id="M_m_0103" name="C18:3 chain" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" fbc:charge="0"/>

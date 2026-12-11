@@ -89,19 +89,32 @@ model grows. `scripts/04_run_gapfill.py --run-id <id> [--no-astaxanthin-module]`
       20 free tRNAs; do **not** seed ATP/ADP/AMP, NTPs, FAD/FMN, glutathione,
       SAM/SAH, PLP. Seeds 132 -> 89; overlap with the previous MetaCyc target
       list rose from 7 to 27
-- [~] Re-run for biomass only (`results/biomass_only`)
-- [ ] Confirm growth > 0 with NGAM relaxed, then with NGAM restored
-- [ ] Remove the artificial `Sk_`/`DM_` sinks biomeneco adds from seeds, and
-      re-check growth without them — the first run's astaxanthin flux of 0.2 was
-      entirely due to an artificial ATP sink (`Sk_s_2840`); honest value was 0
-- [ ] Keep every completion, not just the first
-- [ ] If growth is still 0: the answer provably exists in the candidate set
-      (draft + all 546 -> growth 0.0826), so compare meneco's completion against
-      a stoichiometric MILP over the same candidates to see which reactions it
-      misses, and feed that back as a biomeneco issue
+- [x] Re-run with corrected seeds (`results/biomass_v2`): 27/29 reconstructable,
+      only 2 never-producible, 17 biosynthetic reactions added
+- [x] Strip the artificial `Sk_`/`DM_` sinks before measuring anything. The first
+      run's astaxanthin flux of 0.2 came entirely from an artificial ATP sink
+      (`Sk_s_2840`); the honest value was 0
+- [x] Establish that meneco cannot close the energetic gap, with evidence: on the
+      curated *growing* template, all 50 candidate carriers including ATP are
+      topologically unproducible, so ATP must be a seed and the gap is invisible
+- [x] `scripts/05_finish_stoichiometric.py`: verified minimal MILP completion
+      over the same candidates. **Model grows: 0.0700 with full maintenance
+      (template 0.0740)**, 0 blocked biomass precursors, no artificial sinks
+- [ ] **(?) DECISION: force the conserved core reactions in.** The minimal
+      completion is not the biologically correct one: it repaired ATP supply via
+      respiration and left out phosphoglycerate mutase `r_0893` because that was
+      one reaction cheaper. In the resulting model **pyruvate kinase and enolase
+      carry exactly zero flux** and carbon reaches the TCA cycle via the pentose
+      phosphate pathway — not what a glucose-grown yeast does.
+      `config/forced_core_reactions.tsv` lists the four reactions whose absence
+      is almost certainly an orthology artefact (`r_0893`; `r_0438` complex IV,
+      whose GPR needs mitochondrially encoded COX1/2/3 that OrthoFinder cannot
+      see; `r_1021` complex II; `t_0001` complex I). Run with
+      `scripts/04 --force-core` and compare.
+- [ ] Keep every completion, not just the first; compare the 20 enumerated ones
 
-## Phase 5b: astaxanthin (only once the model grows)
-- [ ] Re-run with `--with-astaxanthin`; the module and its tests already exist
+## Phase 5b: astaxanthin (the model now grows, so this is live)
+- [~] Re-run with `--with-astaxanthin`; the module and its tests already exist
 - [ ] Report max astaxanthin flux and the growth/production trade-off
 - [ ] Decide then whether astaxanthin goes into the biomass equation; that needs
       a measured content (mg/g DW) for the strain and condition
@@ -157,3 +170,5 @@ Note: being highly curated is exactly what makes the template a good *first* uni
 | 2026-12-11 | Growth first, astaxanthin second | The user's decision. No point optimising production in a model that cannot grow |
 | 2026-12-11 | Seed a carrier only if the curated template cannot net-produce it | Seeding ATP hid the real defect (missing phosphoglycerate mutase) and produced a non-growing gapfilled model |
 | 2026-12-11 | clingo pinned to 5.6.2 (conda-forge) | clingo 5.8's `Answer: N (Time: Xs)` line breaks clyngor's parser, so meneco cannot run at all |
+| 2026-12-11 | Verify every MILP proposal by rebuilding the model | A big-M formulation with default integrality tolerance let binaries at y=1e-8 license 1e-5 of flux; that trace broke a cofactor deadlock and faked growth. The unverified answer (3 reactions) gave zero growth when rebuilt |
+| 2026-12-11 | Solve the completion with maintenance ENFORCED | Solving with NGAM relaxed gave the cheapest barely-growing model (0.0117), which then could not pay the 3.39 ATP maintenance at all. With NGAM enforced: 0.0700 |

@@ -43,6 +43,10 @@ def main() -> int:
     parser.add_argument("--run-id", required=True, help="an existing results/<run_id>")
     parser.add_argument("--min-growth", type=float, default=0.01,
                         help="growth the completion must reach and verify")
+    parser.add_argument("--relax-ngam", action="store_true",
+                        help="solve with maintenance switched off; by default the "
+                             "completion must grow while paying the real NGAM, "
+                             "otherwise it only barely grows and cannot pay it")
     parser.add_argument("--keep-artificial", action="store_true",
                         help="keep biomeneco's Sk_/DM_ sinks instead of removing them")
     args = parser.parse_args()
@@ -80,7 +84,13 @@ def main() -> int:
     # The model written by script 04 already has NGAM relaxed, so read the real
     # bound from the untouched draft rather than from this model.
     original_ngam = draft.reactions.get_by_id(cfg.ngam).lower_bound
-    relax_ngam(model, cfg.ngam)
+    if args.relax_ngam:
+        relax_ngam(model, cfg.ngam)
+    else:
+        # Require a completion that grows *while* paying maintenance. Solving
+        # with NGAM relaxed yields the cheapest barely-growing model, which then
+        # cannot pay the 3.39 ATP maintenance cost at all.
+        model.reactions.get_by_id(cfg.ngam).lower_bound = original_ngam
     model.objective = cfg.objective
     before = growth(model)
     log.info("growth after biomeneco (artificial sinks removed): %.4g", before)
@@ -109,6 +119,7 @@ def main() -> int:
         else:
             log.error("no verified stoichiometric completion found")
 
+    model.reactions.get_by_id(cfg.ngam).lower_bound = 0.0
     after_relaxed = growth(model)
     model.reactions.get_by_id(cfg.ngam).lower_bound = original_ngam
     after_restored = growth(model)
@@ -130,6 +141,8 @@ def main() -> int:
             "ngam_lower_bound_restored": original_ngam,
             "template_reference": 0.0739851,
         },
+        "solved_with_ngam": 0.0 if args.relax_ngam else original_ngam,
+        "min_growth_required": args.min_growth,
         "note": "meneco cannot find energetic gaps because ATP must be a seed; "
                 "the MILP step closes only that.",
     }
