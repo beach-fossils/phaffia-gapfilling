@@ -1,204 +1,158 @@
-# TODO: Gapfilling the Phaffia draft with biomeneco
+# Gapfilling the Phaffia draft with biomeneco: plan v2
 
-**Goal:** gapfill the Phaffia draft (`data/output_orthofinder_…phaffia_genes (1).sbml`) so it grows on the defined medium. Every compartment must be kept (the previous m2m/MetaCyc run lost them), and each added reaction must be traceable and justified.
+**Goal.** Use biomeneco, run as it was designed, to curate and gapfill the Phaffia draft
+(`data/raw/phaffia_draft.sbml`).
+- **Phase A:** grow on minimal glucose medium.
+- **Phase B:** produce astaxanthin.
 
-The inputs are described in [`data/README.md`](data/README.md).
-Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `(?)` needs a decision
-
----
-
-## Ground rules (engineering practices for this project)
-
-- **Raw data is immutable.** `data/raw/` is read-only and gets checksums. Derived files go to `data/interim/` and `data/processed/`; run outputs go to `results/<run_id>/`.
-- **Everything is a script.** Notebooks are for exploration only. Pipeline steps are numbered CLI scripts (`scripts/01_…py`) that each read config and write outputs. Re-running a step gives the same result.
-- **One config file** (`config/config.yaml`) holds paths, the medium, the solver, the universal-model tier and the random seed. No hard-coded paths in code.
-- **Pinned environment** (`environment.yml` + a lock file). biomeneco needs old versions: cobra ~0.26, pandas 1.5, numpy 1.23, which means Python 3.10. The system Python 3.14 will not work.
-- **biomeneco is a dependency, not a copy.** It's cloned at `./biomeneco`, with our changes on our own branch (`feat/namespace-agnostic`), installed with `pip install -e`. We call it from our scripts instead of copying its code. Each change is a small commit, and could go upstream as a PR.
-- **Version control:** run `git init` for this project. `biomeneco/` is excluded (or added as a submodule), and so are large and generated files (`results/`, `data/interim/`). Small commits with meaningful messages.
-- **Provenance:** every run writes a `run_manifest.json` with the git SHAs (ours + biomeneco), config, input checksums, solver and package versions, and database versions (MetaCyc 23.0, MetaNetX release).
-- **Tests:** `pytest` covering ID mapping, model-integrity invariants and a tiny toy gapfill that runs in seconds. Run before every real run.
-- **Logging, not print.** Use the `logging` module, with one log file per run.
-- **Decisions are written down** in the "Decision log" at the bottom of this file.
+**Status (2026-12-11).** Plan v1 is abandoned (see *History* at the bottom). Plan v2 is
+decided (below); its implementation has not started.
 
 ---
 
-## Phase 0: Project setup
-- [x] `git init`, add `.gitignore` (results/, data/interim/, *.lp, __pycache__, .DS_Store, biomeneco/)
-- [x] Reorganise the folders (approved 2026-12-11):
-  ```
-  config/  data/raw/  data/interim/  data/processed/  scripts/  src/gapfill/  tests/  results/  biomeneco/
-  ```
-- [x] Move the raw inputs to `data/raw/` (made read-only), rename: draft → `phaffia_draft.sbml`, template → `rhto_gem_v1.3.0.sbml`, csv → `previous_m2m_solution.tsv`; write `data/raw/SHA256SUMS`. Raw files are not in git (only README + checksums)
-- [x] Clone biomeneco, branch `gap_filler_model` → `./biomeneco` (HEAD `1fa80ff`)
-- [x] Create the branch `feat/namespace-agnostic` in `./biomeneco`
-- [~] Write `environment.yml` (done; env being created; memote left out because it may conflict with cobra 0.26, use a separate env for it): python=3.10, cobra 0.26.x, meneco 2.0.2, clingo, gurobipy, bioservices, BioISO (from git), pytest, pyyaml. Then `pip install -e ./biomeneco`
-- [ ] Check Gurobi works in the new env. Today gurobipy 13.0.1 is only in conda env `ymsa_pcsec`; `GRB_LICENSE_FILE=~/gurobi.lic`
-- [ ] Smoke test: run biomeneco's own `tests/` with its KEGG example to confirm the install works before changing anything
+## Good practices (each one is a lesson from v1)
 
-## Phase 1: Understand and sanitise the draft
-- [ ] Script `01_inspect_models.py` → `results/qc/model_report.md` (sizes, compartments, annotation coverage, blocked reactions, dead-end metabolites)
-- [ ] Explain why the draft is infeasible: NGAM `r_4046` LB = 3.39 with no ATP production. Decide how NGAM is handled during gapfilling (set LB = 0, then restore it for validation)
-- [x] Define the **medium** in `config/medium.tsv`: glucose is the only carbon source, plus the template's mineral uptakes (NH4+, O2, Pi, SO4, H2O, H+, Fe2+, K, Na). The other carbon sources in `seeds.txt` are deliberately left out
-- [ ] Check the gene IDs: the draft has `RHTO_*` genes. No OrthoFinder table is available, so treat the draft's gene list as given; revisit in Phase 6
+1. **Adapt the data to the tool, not the tool to the data.** Translate the model into the
+   tool's convention at the boundary, run the tool unchanged, and translate the result back.
+   - The translation table is an explicit, versioned, reviewable file.
+   - A round-trip test (convert, then convert back) must reproduce the original model exactly.
 
-## Phase 2: ID mapping — NOT NEEDED (resolved 2026-12-11)
-No MetaNetX table and no translation code were built, because none are required.
-The draft was produced *from* the template by orthology and is a strict subset of
-it: 0 reactions and 0 metabolites in the draft are absent from the template. Draft
-and universal model are therefore already one namespace (`r_xxxx`/`s_xxxx`, same
-14 compartments), so nothing is translated anywhere in the pipeline.
+   *v1 did the opposite.* It patched biomeneco to accept yeast-GEM IDs. Its KEGG-based parts
+   then silently did nothing, and they were replaced by hand-written code.
+2. **Don't reimplement what the tool computes.** Seeds, targets, cofactor seeds and the choice
+   of solution are biomeneco's job.
+   - The only inputs we choose are its documented parameters: `objective_function_id`, `sinks`,
+     `compartments` and `max_solutions`.
+   - Each one is recorded in the config with the reason for its value.
 
-The one translation that exists is `config/targets_mapped.tsv`: 37 of the 38
-MetaCyc targets from the previous run mapped to model ids via the model's own
-`metacyc.compound` annotations plus name matching. It is used **only** to
-cross-check against that run (27 of 29 current targets agree) and is not part of
-the pipeline. An ID table would only have been needed if the universal model had
-stayed KEGG-based, as biomeneco's bundled one is.
-
-## Phase 3: Universal model (?) decision needed, see the options below
-- [ ] Build `data/processed/universal_tier1.xml` from the template (the 546 reactions missing from the draft, plus all their metabolites)
-- [ ] ~~(optional) `universal_tier2.xml`~~ deferred, not in scope: add yeast-GEM reactions that aren't in the template (same namespace)
-- [ ] ~~(optional) `universal_tier3.xml`~~ deferred, not in scope: MetaCyc (padmet) or KEGG (biomeneco's universal) reactions converted to model IDs through MNX. Include only fully mapped reactions, placed in the compartment where their metabolites already exist, otherwise `c`. Tag them `source=metacyc`
-- [ ] Each universal reaction gets an annotation `gapfill_source` (template / yeast-GEM / metacyc / kegg) so the origin of every added reaction is known
-
-## Phase 4: Make biomeneco namespace-agnostic (on `feat/namespace-agnostic`)
-Changes needed; each is a commit with a test:
-- [ ] `UTILITIES_PATH`: hard-coded per OS → constructor argument / config
-- [ ] `MenecoRunner.py`: OS branch (crashes on macOS) → `argparse` CLI; stop `rmtree` deleting the results folder without asking
-- [ ] Compartments: from `metabolite.compartment`, not `id.split("__")`; make it possible to skip `clone_model()` when the universal model is already compartmentalised
-- [ ] Transport hub: hard-coded `'cytop'` → parameter (`c`)
-- [ ] Remove KEGG-specific regexes (`^C\d{5}__`) and `lstrip("M_")`/`lstrip("C_")` bugs (they strip characters, not prefixes)
-- [ ] Protein convention `e-Protein` → configurable biomass/pseudoreaction IDs (`r_4041`, `r_4047`…)
-- [ ] Pruning the universal model with KEGG pathways → use the model's own groups, or turn pruning off
-- [ ] Solver: allow `gurobi` (today only `cplex`/`glpk`)
-- [ ] Accept user-supplied seeds/targets (mapped from Phase 2) as well as BioISO-derived ones
-- [ ] `from_folder` file checks (`if not model_file:` never triggers) → `Path.exists()`
-
-## Phase 5: Run gapfilling with biomeneco  — PHASE A: GROWTH ONLY
-Decision 2026-12-11: biomeneco is the engine; astaxanthin is deferred until the
-model grows. `scripts/04_run_gapfill.py --run-id <id> [--no-astaxanthin-module]`
-
-- [x] Patch biomeneco so it imports and runs on this namespace (7 fixes, branch
-      `feat/namespace-agnostic`; see its git log)
-- [x] Pin clingo 5.6.2 — clingo 5.8 prints `Answer: 1 (Time: ...)` and clyngor
-      does `int()` on it, which breaks *any* meneco run
-- [x] First run (`results/tier1_ax`): meneco completed, 26/29 targets
-      reconstructable, 17 sensible biosynthetic reactions added, but **no growth**
-- [x] Diagnose why: seeding ATP made the energetic gap invisible, and
-      protein/carbohydrate/mannan were "never producible" because free tRNAs
-      were not seeded, so nothing forced glycolysis to be repaired
-- [x] Fix the seed rule: seed a carrier only if the **curated template cannot
-      net-produce it** (it grows on this medium, so whatever it cannot make is a
-      genuine conserved moiety). Measured result: seed NAD(H), NADP(H), CoA,
-      acetyl-CoA, thioredoxin, ubiquinone/ubiquinol, cytochrome c, biotin and the
-      20 free tRNAs; do **not** seed ATP/ADP/AMP, NTPs, FAD/FMN, glutathione,
-      SAM/SAH, PLP. Seeds 132 -> 89; overlap with the previous MetaCyc target
-      list rose from 7 to 27
-- [x] Re-run with corrected seeds (`results/biomass_v2`): 27/29 reconstructable,
-      only 2 never-producible, 17 biosynthetic reactions added
-- [x] Strip the artificial `Sk_`/`DM_` sinks before measuring anything. The first
-      run's astaxanthin flux of 0.2 came entirely from an artificial ATP sink
-      (`Sk_s_2840`); the honest value was 0
-- [x] Establish that meneco cannot close the energetic gap, with evidence: on the
-      curated *growing* template, all 50 candidate carriers including ATP are
-      topologically unproducible, so ATP must be a seed and the gap is invisible
-- [x] `scripts/05_finish_stoichiometric.py`: verified minimal MILP completion
-      over the same candidates. **Model grows: 0.0700 with full maintenance
-      (template 0.0740)**, 0 blocked biomass precursors, no artificial sinks
-- [x] **RETRACTED (2026-12-11): "complete with the reactions the template uses".**
-      I proposed selecting candidates by whether the template carries flux through
-      them, because it reproduced the template's fluxes exactly. That exactness was
-      the tell, and the user spotted it: it is circular. The template needs 448
-      reactions to grow, 414 are already in the draft, and the 34 "template-active
-      candidates" are precisely the rest - so draft+34 contains every reaction the
-      template uses. Growth is then forced to equal the template's and pFBA returns
-      the same distribution. It selects the answer using the answer, and produces an
-      *R. toruloides* model with a Phaffia label. Reverted; not in the code.
-- [ ] **(?) DECISION: what to do about phosphoglycerate mutase (`r_0893`).** The minimal
-      completion is not the biologically correct one: it repaired ATP supply via
-      respiration and left out phosphoglycerate mutase `r_0893` because that was
-      one reaction cheaper. In the resulting model **pyruvate kinase and enolase
-      carry exactly zero flux** and carbon reaches the TCA cycle via the pentose
-      phosphate pathway — not what a glucose-grown yeast does.
-      Gapfilling will never add it, because once respiration is repaired the
-      network does not *need* it - it is only needed for a realistic flux
-      distribution, which is not what the objective measures. So it is a curation
-      call, and it should rest on evidence: does the Phaffia genome contain a PGM
-      gene? The template's GPR is an OR over three genes (RHTO_04793 /
-      RHTO_07535 / RHTO_07773) and no free-living yeast lacks this step, so its
-      absence from the draft is far more likely an orthology artefact. Checking
-      that one gene is cheap and decisive, unlike checking all 24.
-- [ ] Keep every completion, not just the first; compare the 20 enumerated ones
-
-## Phase 5b: astaxanthin (the model now grows, so this is live)
-- [~] Re-run with `--with-astaxanthin`; the module and its tests already exist
-- [ ] Report max astaxanthin flux and the growth/production trade-off
-- [ ] Decide then whether astaxanthin goes into the biomass equation; that needs
-      a measured content (mg/g DW) for the strain and condition
-
-## Known structural limitation of this design (read before interpreting results)
-The universal model IS the curated *R. toruloides* GEM, so gapfilling can only
-ever restore *R. toruloides* reactions. The final model is therefore
-"*R. toruloides* minus what orthology removed, plus what gapfilling restored".
-Genuinely Phaffia-specific biology can enter only by curation - which is exactly
-what the astaxanthin module is. This was a deliberate trade-off (it is why no ID
-mapping is needed and why compartments are always right), but it means the model
-should not be presented as an independent reconstruction of Phaffia metabolism.
-
-The current result is nevertheless a real, non-circular one: 28 template-active
-reactions are absent from it, so its growth is not forced to match, and 487 of
-2184 shared reactions (22%) carry a different flux.
-
-## Phase 6: Validate and compare
-- [ ] FBA on the medium with NGAM restored: μ > 0, and compare with the template (0.074)
-- [ ] Each added reaction: its source, whether it has a gene rule in the template, and a Phaffia ortholog check (BLAST / OrthoFinder with relaxed thresholds?)
-- [ ] Compare with the previous 62-reaction MetaCyc solution through the mapping table
-- [x] Phaffia-specific biology the template can't supply: astaxanthin. Built as a
-      hand-curated module (`config/astaxanthin_module.tsv`): the X. dendrorhous
-      CrtS/CrtR route beta-carotene -> echinenone -> 3-hydroxyechinenone ->
-      phoenicoxanthin -> astaxanthin, mass/charge balanced, with tests. Note the
-      upstream pathway to beta-carotene is already in the draft (t_0002-t_0008)
-- [ ] MEMOTE report for the draft and the gapfilled model
-- [ ] Write the gapfilled model to `data/processed/phaffia_gapfilled.xml` with a run manifest
+   *v1 hand-built the seeds, cofactor list and targets, and added its own MILP on top.* Each of
+   those is a place where our choices, not the tool, shaped the result.
+3. **Patch the tool only for bugs**, meaning ones that stop it from running or make its output
+   wrong.
+   - One minimal commit per fix, written so it could go upstream.
+   - Never change its algorithm.
+4. **Validate against an independent reference, and treat a perfect match as a red flag**
+   (circularity), not as success. *v1 presented a gapfilled model that matched the template to
+   7 significant figures as a success. It was circular by construction.*
+5. **Test a claim before stating it.**
+   - *v1 claimed `"M_m_0117".lstrip("M_")` returns `"0117"` and patched biomeneco on that
+     basis. It returns `"m_0117"`.*
+   - *v1 also reported a 3-reaction MILP fix that gave zero growth when rebuilt.*
+6. **Every run must be reproducible.** Raw data stays read-only, there is one config file, and
+   every run is reproducible. *biomeneco used to pick its final solution from a Python `set`,
+   which made the saved model arbitrary between identical runs. Fixed.*
+7. **Keep a small surface.** Few files. Delete code that is no longer used instead of leaving
+   it around.
 
 ---
 
-## Universal model options (decision for Phase 3)
+## What biomeneco expects (from its own worked examples)
 
-| # | Option | + | − |
-|---|---|---|---|
-| 1 | **Template only** (rhto-GEM, 546 candidate reactions) | Same IDs and 14 compartments, so no mapping is needed. Curated, mass/charge balanced, correct transports. The draft is an exact subset, so it's guaranteed to grow (the template does) | Circular: it can only put back what orthology removed, and finds nothing new for Phaffia. Small search space, so meneco may simply re-add whole blocks |
-| 2 | **Template + yeast-GEM** (and other yeast-GEM-namespace models) | Same namespace (rhto-GEM was built from yeast-GEM), curated, compartmentalised. Almost free to merge | Still Saccharomyces-centred; Phaffia is a basidiomycete like *R. toruloides*, not like *S. cerevisiae* |
-| 3 | **Template + MetaCyc** (padmet → MNX → `s_`) | Big biochemical search space; reuses what you already have | Compartment-free (the earlier problem); generic classes; unbalanced reactions; only fully mapped reactions can be used |
-| 4 | **biomeneco's KEGG universal** (11k reactions, cloned into each compartment) | It's what biomeneco was built for | Needs KEGG↔`s_` mapping; ~19% of model metabolites have no KEGG ID (lipids, pseudo-metabolites); cloning into 14 compartments gives ~160k mostly fake reactions |
-| 5 | **MetaNetX / ModelSEED universal** | Broadest, already cross-referenced | Huge, noisy, still has to be placed in compartments |
+Source: `biomeneco/tests/data.zip`, with *C. vulgaris* (10 compartments) and *L. lactis* (2).
 
-**Recommendation: tiered (1 → 2 → 3).** Tier 1 alone probably makes the draft grow, and every reaction it adds is curated and correctly compartmentalised. The larger sources are only used for targets tier 1 can't fix. Meneco minimises the *number* of reactions, not a weighted cost, so the tiers have to be run in order rather than given weights.
+| Element | Convention |
+|---|---|
+| Metabolites | `C#####__<comp>` (KEGG compound + compartment). This is ~100% of metabolites in both examples. Non-KEGG IDs are tolerated, e.g. `LTA_LLA__cytop` |
+| Compartment IDs | `C_<name>`, with names `extr`, `cytop`, `mito`, `pero`, `er`, `golg`, `nuc`, `vac`, … `cytop` is the hard-coded transport hub; `extr` is the extracellular compartment |
+| Reactions | `R#####__<comp>`, transports `TO…`, exchanges `EX_…` |
+| Biomass | `e_Biomass__cytop`, made of `e_Protein__cytop`, `e_DNA__cytop`, `e_RNA__cytop`, `e_Lipid__cytop`, `e_Carbohydrate__cytop`, `e_Cofactor__cytop` |
+| Parameters | `objective_function_id`, `sinks` (*C. vulgaris*: ATP in several compartments; *L. lactis*: none), `compartments`, `max_solutions` |
+| Its own logic | KEGG universal model, `cofactors.json`, BioISO for targets, `create_trnas_reactions` for tRNAs |
 
-Note: being highly curated is exactly what makes the template a good *first* universal model. The risk isn't quality, it's bias: the gapfilled model will look like *R. toruloides*. Phase 6 (ortholog check of the added reactions) is what makes up for that.
+## How translatable the draft is (measured 2026-12-11)
+
+| | |
+|---|---|
+| Metabolites with a KEGG ID in the model's own annotations | 1325 / 2039 (65%). All have a single KEGG ID |
+| Collisions (two model metabolites, same KEGG ID, same compartment) | 4, e.g. α/β-fructose-6-phosphate |
+| Metabolites without a KEGG annotation | 714. Every metabolite has a MetaNetX ID, so **MetaNetX is how coverage is raised** |
+| Mapped KEGG compounds present in biomeneco's universal model | 585 / 681 (86%) |
+| Biomass building blocks | 41 / 60 KEGG and in the universal model, 7 KEGG but not in it, **12 with no KEGG equivalent** |
+
+The 12 with no KEGG equivalent are the lipid backbone/chain pseudo-metabolites of yeast-GEM's
+lipid scheme, plus the carbohydrate pool. KEGG cannot represent them, so if they are blocked,
+biomeneco will report them as not reconstructable. Fixing them is then a curation step, not
+gapfilling. This should be known before running.
 
 ---
 
-## Open questions
-- [x] Which universal model? → tier 1 only (curated rhto-GEM)
-- [x] Medium → minimal glucose (`config/medium.tsv`)
-- [x] OrthoFinder table → not available
-- [ ] Should the astaxanthin / Phaffia-specific pathways be in scope now or later?
-- [ ] Should our biomeneco changes go upstream (PR to BioSystemsUM) or stay on a fork?
+## Pipeline v2 (route A, decided 2026-12-11)
 
-## Decision log
-| Date | Decision | Why |
-|---|---|---|
-| 2026-12-11 | Don't convert the draft to KEGG IDs; adapt biomeneco to the model's namespace | KEGG conversion is lossy (~19% of metabolites unmapped) and loses the compartments |
-| 2026-12-11 | Use MetaNetX as the ID-mapping hub | 100% of model metabolites have an MNX ID; it links MetaCyc ↔ KEGG ↔ BiGG |
-| 2026-12-11 | Clone biomeneco into `./biomeneco`, install with `pip install -e`, change it on a branch | Keeps our changes separate and reviewable |
-| 2026-12-11 | Universal model = curated rhto-GEM v1.3.0 only (tier 1) | The user's decision: curated, same IDs and compartments; the draft is a subset of it |
-| 2026-12-11 | Seeds = minimal glucose medium only | The user's decision; it matches the template's default uptakes |
-| 2026-12-11 | Solver = Gurobi 13.0.1 | A license is already on this machine |
-| 2026-12-11 | Defaults (can be revisited): astaxanthin pathway later; biomeneco changes stay on a local branch, upstream PR decided later; run both mapped and BioISO targets | No user input needed to start |
-| 2026-12-11 | biomeneco is the engine; fix its inputs rather than replace it | The user's decision. A stoichiometric MILP would be easier but this is the tool the project is built around |
-| 2026-12-11 | Growth first, astaxanthin second | The user's decision. No point optimising production in a model that cannot grow |
-| 2026-12-11 | Seed a carrier only if the curated template cannot net-produce it | Seeding ATP hid the real defect (missing phosphoglycerate mutase) and produced a non-growing gapfilled model |
-| 2026-12-11 | clingo pinned to 5.6.2 (conda-forge) | clingo 5.8's `Answer: N (Time: Xs)` line breaks clyngor's parser, so meneco cannot run at all |
-| 2026-12-11 | Verify every MILP proposal by rebuilding the model | A big-M formulation with default integrality tolerance let binaries at y=1e-8 license 1e-5 of flux; that trace broke a cofactor deadlock and faked growth. The unverified answer (3 reactions) gave zero growth when rebuilt |
-| 2026-12-11 | Solve the completion with maintenance ENFORCED | Solving with NGAM relaxed gave the cheapest barely-growing model (0.0117), which then could not pay the 3.39 ATP maintenance at all. With NGAM enforced: 0.0700 |
+**Decisions**
+
+| Topic | Decision |
+|---|---|
+| Universal model | the curated *R. toruloides* GEM, **not** biomeneco's KEGG universal: 95% of its 11,388 reactions are not in the yeast model, and KEGG mixes bacteria, plants and animals |
+| IDs | **route A**: biomeneco runs on the draft's own `s_`/`r_` IDs. There is no translation layer, because draft and universal share IDs |
+| biomeneco | its few KEGG/merlin-dependent parts are changed **inside biomeneco**, made general and upstreamable. The gapfilling algorithm is not touched |
+| Medium (seeds) | `data/raw/seeds.txt` minus the non-glucose carbon sources: glucose, all minerals and the 5 vitamins. v1 had silently dropped the vitamins and 9 ions |
+| `sinks` | `data/raw/artefacts.txt`: your list of cofactors assumed available |
+| MetaNetX | only to translate the 66 MetaCyc entries of `seeds.txt` + `artefacts.txt` into model IDs |
+| Compartments | not a parameter any more. biomeneco's `compartments` copies a compartment-less universal into each compartment, but the *R. toruloides* universal already has curated compartments, so reactions keep theirs |
+| Objective | `objective_function_id = r_4041` (biomass reaction). This mirrors biomeneco's `e_Biomass` → `e_Protein`… structure; `r_2111` only reaches one level |
+| NGAM | the draft is infeasible at NGAM ≥ 3.39 (it can't make ATP), so it is relaxed to 0 during curation and gapfilling and restored for validation |
+
+**biomeneco changes.** Each change was tested on the draft, and each is one commit.
+
+1. **Biomass pool vs plain metabolite.** `get_pre_precursors` decides this with a KEGG check
+   (`^C\d{5}__`). On other IDs it treats ATP, H2O, sulphate and riboflavin as "pools" of an
+   *arbitrary* reaction and invents targets. Measured: ATP became a "pool" of pyruvate
+   carboxylase. Fix: decide by reaction count, which is what the check stands for. KEGG
+   models behave as before.
+2. **tRNA sinks.** `create_trnas_reactions` excludes the protein pool from the tRNA sinks by
+   the hard-coded *name* `"e-Protein"`. On the draft it created `Sk_s_3717`, a free supply of
+   protein. Fix: exclude the pool by identity, i.e. the metabolite the protein reaction
+   produces for biomass.
+3. **Cofactor seeds.** `identify_additional_seeds` reads compartments from an `__` ID suffix,
+   and matches cofactors only by KEGG ID. Fix: use the metabolite's `compartment` attribute,
+   and accept a cofactor list in model IDs. biomeneco's own `cofactors.json` is translated
+   through the model's KEGG annotations.
+4. **Universal model.** `GapFiller.from_folder` always copies biomeneco's bundled KEGG
+   universal, clones it into compartments and adds artificial transports to a hard-coded
+   `cytop` hub. Fix: parameters to give a universal model path, and to skip cloning and
+   artificial transports when the universal already has curated compartments and transports.
+5. Already done: the bug fixes for crashes, `UTILITIES_PATH`, `from_sbml` without objective,
+   `report()` types, the spurious `_universal` renames, and the non-deterministic solution pick.
+
+**Steps**
+- [ ] 0. Clean up the v1 code (list under *Clean-up*).
+- [ ] 1. biomeneco changes 1–4, each with a test: on the draft, and on biomeneco's own
+      *L. lactis* example to show KEGG models are unaffected.
+- [ ] 2. Translate `seeds.txt` and `artefacts.txt` (MetaCyc) into model IDs with MetaNetX.
+      Entries that match nothing in the model (generic MetaCyc classes such as `Acceptor`) are
+      listed, not invented. Check which seed compounds have an exchange reaction in the draft.
+- [ ] 3. **Curate:** run biomeneco's BioISO diagnosis on the draft and report what *it*
+      finds blocked.
+- [ ] 4. **Gapfill (biomass):** follow `MenecoRunner`'s steps: `create_trnas_reactions` →
+      `sinks` → `identify_seeds` → `identify_targets` → `from_folder` (R. toruloides
+      universal) → `run`.
+- [ ] 5. **Validate:** growth with NGAM restored, then `notebooks/compare_with_template.ipynb`.
+      Because the universal is the template, a perfect match would again mean circularity;
+      expect and inspect the differences.
+- [ ] 6. Phase B: astaxanthin.
+
+### Kept from v1
+- `environment.yml`, `data/raw` and its checksums, `config/config.yaml`, the astaxanthin
+  module (for Phase B), the notebook, and the biomeneco bug fixes.
+
+### Clean-up (v1 code that v2 does not use)
+- Scripts: `scripts/02`–`05`.
+- Modules: `src/gapfill/seeds_targets.py`, `stoichiometric.py`, and the template-universal part
+  of `universal.py`.
+- Config: `config/cofactor_seeds.tsv`, `config/targets_mapped.tsv`, and `config/medium.tsv`
+  (replaced by `seeds.txt`).
+- Their tests, and `results/` from the v1 runs.
+
+---
+
+## History
+
+- **v1 (2026-12-11, abandoned).**
+  - Universal model = *R. toruloides* GEM minus the draft, in yeast-GEM IDs.
+  - biomeneco was patched to accept those IDs; its KEGG-based parts then did nothing.
+  - Seeds, cofactor seeds and targets were hand-built, and a MILP was added on top.
+  - It reached growth 0.070 /h, but through choices made outside biomeneco.
+  - Its "reference-guided" variant was circular.
+  - Full trail: `git log`, and `biomeneco` branch `feat/namespace-agnostic`.
+- The compartment problem in the earlier m2m/MetaCyc run (everything placed in `[c]`) is the
+  reason compartments are an explicit decision above.

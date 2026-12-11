@@ -28,3 +28,6 @@ dependencies:
       # project tooling
       - pyyaml
       - pytest
+      - nbformat
+      - nbclient
+      - ipykernel
