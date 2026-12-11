@@ -69,18 +69,52 @@ Changes needed; each is a commit with a test:
 - [ ] Accept user-supplied seeds/targets (mapped from Phase 2) as well as BioISO-derived ones
 - [ ] `from_folder` file checks (`if not model_file:` never triggers) → `Path.exists()`
 
-## Phase 5: Run gapfilling
-- [ ] `scripts/05_run_gapfill.py --config config/config.yaml --tier 1`
-- [ ] Run A: seeds/targets mapped from the previous run's files
-- [ ] Run B: seeds from medium exchanges, targets from BioISO
-- [ ] If targets can't be produced with tier 1: list them and decide by hand (no automatic fallback to other tiers)
-- [ ] Save every minimal completion; don't keep just the first
+## Phase 5: Run gapfilling with biomeneco  — PHASE A: GROWTH ONLY
+Decision 2026-12-11: biomeneco is the engine; astaxanthin is deferred until the
+model grows. `scripts/04_run_gapfill.py --run-id <id> [--no-astaxanthin-module]`
+
+- [x] Patch biomeneco so it imports and runs on this namespace (7 fixes, branch
+      `feat/namespace-agnostic`; see its git log)
+- [x] Pin clingo 5.6.2 — clingo 5.8 prints `Answer: 1 (Time: ...)` and clyngor
+      does `int()` on it, which breaks *any* meneco run
+- [x] First run (`results/tier1_ax`): meneco completed, 26/29 targets
+      reconstructable, 17 sensible biosynthetic reactions added, but **no growth**
+- [x] Diagnose why: seeding ATP made the energetic gap invisible, and
+      protein/carbohydrate/mannan were "never producible" because free tRNAs
+      were not seeded, so nothing forced glycolysis to be repaired
+- [x] Fix the seed rule: seed a carrier only if the **curated template cannot
+      net-produce it** (it grows on this medium, so whatever it cannot make is a
+      genuine conserved moiety). Measured result: seed NAD(H), NADP(H), CoA,
+      acetyl-CoA, thioredoxin, ubiquinone/ubiquinol, cytochrome c, biotin and the
+      20 free tRNAs; do **not** seed ATP/ADP/AMP, NTPs, FAD/FMN, glutathione,
+      SAM/SAH, PLP. Seeds 132 -> 89; overlap with the previous MetaCyc target
+      list rose from 7 to 27
+- [~] Re-run for biomass only (`results/biomass_only`)
+- [ ] Confirm growth > 0 with NGAM relaxed, then with NGAM restored
+- [ ] Remove the artificial `Sk_`/`DM_` sinks biomeneco adds from seeds, and
+      re-check growth without them — the first run's astaxanthin flux of 0.2 was
+      entirely due to an artificial ATP sink (`Sk_s_2840`); honest value was 0
+- [ ] Keep every completion, not just the first
+- [ ] If growth is still 0: the answer provably exists in the candidate set
+      (draft + all 546 -> growth 0.0826), so compare meneco's completion against
+      a stoichiometric MILP over the same candidates to see which reactions it
+      misses, and feed that back as a biomeneco issue
+
+## Phase 5b: astaxanthin (only once the model grows)
+- [ ] Re-run with `--with-astaxanthin`; the module and its tests already exist
+- [ ] Report max astaxanthin flux and the growth/production trade-off
+- [ ] Decide then whether astaxanthin goes into the biomass equation; that needs
+      a measured content (mg/g DW) for the strain and condition
 
 ## Phase 6: Validate and compare
 - [ ] FBA on the medium with NGAM restored: μ > 0, and compare with the template (0.074)
 - [ ] Each added reaction: its source, whether it has a gene rule in the template, and a Phaffia ortholog check (BLAST / OrthoFinder with relaxed thresholds?)
 - [ ] Compare with the previous 62-reaction MetaCyc solution through the mapping table
-- [ ] Phaffia-specific biology the template can't supply: astaxanthin pathway (crtYB, crtI, crtS/CrtR), which *R. toruloides* doesn't have. Plan to add it by hand
+- [x] Phaffia-specific biology the template can't supply: astaxanthin. Built as a
+      hand-curated module (`config/astaxanthin_module.tsv`): the X. dendrorhous
+      CrtS/CrtR route beta-carotene -> echinenone -> 3-hydroxyechinenone ->
+      phoenicoxanthin -> astaxanthin, mass/charge balanced, with tests. Note the
+      upstream pathway to beta-carotene is already in the draft (t_0002-t_0008)
 - [ ] MEMOTE report for the draft and the gapfilled model
 - [ ] Write the gapfilled model to `data/processed/phaffia_gapfilled.xml` with a run manifest
 
@@ -119,3 +153,7 @@ Note: being highly curated is exactly what makes the template a good *first* uni
 | 2026-12-11 | Seeds = minimal glucose medium only | The user's decision; it matches the template's default uptakes |
 | 2026-12-11 | Solver = Gurobi 13.0.1 | A license is already on this machine |
 | 2026-12-11 | Defaults (can be revisited): astaxanthin pathway later; biomeneco changes stay on a local branch, upstream PR decided later; run both mapped and BioISO targets | No user input needed to start |
+| 2026-12-11 | biomeneco is the engine; fix its inputs rather than replace it | The user's decision. A stoichiometric MILP would be easier but this is the tool the project is built around |
+| 2026-12-11 | Growth first, astaxanthin second | The user's decision. No point optimising production in a model that cannot grow |
+| 2026-12-11 | Seed a carrier only if the curated template cannot net-produce it | Seeding ATP hid the real defect (missing phosphoglycerate mutase) and produced a non-growing gapfilled model |
+| 2026-12-11 | clingo pinned to 5.6.2 (conda-forge) | clingo 5.8's `Answer: N (Time: Xs)` line breaks clyngor's parser, so meneco cannot run at all |

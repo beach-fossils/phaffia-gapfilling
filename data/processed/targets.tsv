@@ -1,5 +1,4 @@
 metabolite_id	name	compartment
-ax_astax	(3S,3'S)-astaxanthin	c
 m_0100	1-monoglyceride backbone	lp
 m_0102	C18:2 chain	c
 m_0103	C18:3 chain	c

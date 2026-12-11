@@ -109,5 +109,7 @@ def test_build_seeds_includes_medium_metabolites():
     exchange = cobra.Reaction("r_1714", lower_bound=-1, upper_bound=1000)
     model.add_reactions([exchange])
     exchange.add_metabolites({glucose_e: -1})
-    seeds, _ = build_seeds(model, {"r_1714": -1.0}, ["ATP"])
+    # No template given: every candidate carrier is seeded (the blunt path).
+    seeds, _, decisions = build_seeds(model, {"r_1714": -1.0}, ["ATP"])
     assert set(seeds) == {"s_0565", "s_0434"}
+    assert decisions == {}, "no template means no per-carrier decision was made"

@@ -20,6 +20,11 @@ from .modelio import max_production
 
 logger = logging.getLogger(__name__)
 
+
+def strip_prefix(identifier: str, prefix: str) -> str:
+    """Drop exactly one leading `prefix` (meneco reports ids as M_<id>)."""
+    return identifier[len(prefix):] if identifier.startswith(prefix) else identifier
+
 # Pseudoreactions whose reactants are the biomass building blocks (yeast-GEM layout).
 BIOMASS_PSEUDOREACTIONS = (
     "r_4041",  # biomass
@@ -81,20 +86,125 @@ def medium_seed_ids(model: cobra.Model, medium: dict[str, float]) -> list[str]:
     return sorted(set(ids))
 
 
-def build_seeds(
-    model: cobra.Model, medium: dict[str, float], cofactor_names: list[str]
-) -> tuple[list[str], list[str]]:
-    """Seeds = medium metabolites + recycled cofactors in every compartment."""
-    medium_ids = medium_seed_ids(model, medium)
-    cofactor_ids, missing = expand_names_to_ids(model, cofactor_names)
-    if missing:
-        logger.warning("cofactor names not found in model: %s", missing)
-    seeds = sorted(set(medium_ids) | set(cofactor_ids))
-    logger.info(
-        "seeds: %d total (%d from medium, %d cofactor instances)",
-        len(seeds), len(medium_ids), len(cofactor_ids),
+def free_trna_names(model: cobra.Model) -> list[str]:
+    """Names of the *free* (uncharged) tRNAs, e.g. "tRNA(Ala)".
+
+    These are always conserved moieties: a charged tRNA is regenerated only by
+    the protein pseudoreaction, so without free tRNA as a seed the entire
+    protein pool is unreachable and biomass can never be produced.
+    """
+    return sorted({
+        met.name for met in model.metabolites
+        if met.name.startswith("tRNA(")
+    })
+
+
+def conserved_moiety_seeds(
+    template: cobra.Model, candidate_names: list[str], workdir: Path
+) -> tuple[list[str], list[str], dict[str, bool]]:
+    """Decide which carriers must be seeded, using *meneco's own* semantics.
+
+    The decision has to be made the way the solver reasons, not the way FBA
+    does. The two disagree sharply:
+
+    * By FBA, the curated template can net-produce ATP de novo (purine
+      biosynthesis), so an FBA test says "no seed needed".
+    * Topologically, ATP is a *reactant* of the reactions that make ATP (PRPP
+      synthetase, adenylate kinase, ...). meneco requires every reactant to be
+      producible before a reaction can fire, so ATP can never bootstrap itself.
+      FBA avoids this only because it allows steady-state cycles.
+
+    Measured on rhto-GEM, *every* carrier in the candidate list - ATP included -
+    is topologically unproducible even though the model grows. They therefore all
+    have to be seeded, and the consequence is worth stating plainly: because ATP
+    must be an assumption for meneco to run at all, meneco cannot discover an
+    energetic gap such as a missing phosphoglycerate mutase. That has to be
+    caught stoichiometrically afterwards.
+
+    `template` must already have the medium applied. Returns
+    (ids_to_seed, names_not_found, {name: topologically_producible}).
+    """
+    from meneco import sbml
+    from meneco.meneco import query
+
+    workdir.mkdir(parents=True, exist_ok=True)
+    network_path = workdir / "_seedtest_network.xml"
+    seeds_path = workdir / "_seedtest_seeds.xml"
+    targets_path = workdir / "_seedtest_targets.xml"
+    cobra.io.write_sbml_model(template, str(network_path))
+
+    medium_only = sorted({
+        met.id for rxn in template.exchanges if rxn.lower_bound < 0
+        for met in rxn.metabolites
+    })
+    write_metabolite_sbml(template, medium_only, seeds_path, "seedtest_seeds")
+
+    candidate_ids, missing = expand_names_to_ids(template, candidate_names)
+    write_metabolite_sbml(template, candidate_ids, targets_path, "seedtest_targets")
+
+    network = sbml.readSBMLnetwork(str(network_path), "template")
+    result = query.get_unproducible(
+        network,
+        sbml.readSBMLtargets(str(targets_path)),
+        sbml.readSBMLseeds(str(seeds_path)),
     )
-    return seeds, missing
+    unproducible = {
+        strip_prefix(atom[0], "M_")
+        for pred in result if pred == "unproducible_target"
+        for atom in result[pred]
+    }
+
+    to_seed: list[str] = []
+    decisions: dict[str, bool] = {}
+    for name in candidate_names:
+        ids, not_found = expand_names_to_ids(template, [name])
+        if not_found:
+            continue
+        producible = not all(mid in unproducible for mid in ids)
+        decisions[name] = producible
+        if not producible:
+            to_seed.extend(ids)
+    logger.info(
+        "conserved moieties (meneco semantics): seeding %d of %d candidate names "
+        "(%d metabolite instances)",
+        sum(1 for ok in decisions.values() if not ok), len(decisions), len(to_seed),
+    )
+    return sorted(set(to_seed)), missing, decisions
+
+
+def build_seeds(
+    model: cobra.Model,
+    medium: dict[str, float],
+    cofactor_names: list[str],
+    template: cobra.Model | None = None,
+    workdir: Path | None = None,
+) -> tuple[list[str], list[str], dict[str, bool]]:
+    """Seeds = medium metabolites + the carriers that genuinely cannot be made.
+
+    When `template` is given, the carrier set is decided by measuring it (see
+    conserved_moiety_seeds) and the free tRNAs are always included. When it is
+    not, every name in `cofactor_names` is seeded in every compartment, which is
+    the older, blunter behaviour.
+    """
+    medium_ids = medium_seed_ids(model, medium)
+
+    if template is None:
+        carrier_ids, missing = expand_names_to_ids(model, cofactor_names)
+        decisions = {}
+    else:
+        names = list(cofactor_names) + free_trna_names(template)
+        carrier_ids, missing, decisions = conserved_moiety_seeds(
+            template, names, workdir or Path(".")
+        )
+        # Map back onto `model`, which may lack some template metabolites.
+        carrier_ids = [mid for mid in carrier_ids if mid in model.metabolites]
+    if missing:
+        logger.warning("carrier names not found: %s", missing)
+
+    seeds = sorted(set(medium_ids) | set(carrier_ids))
+    logger.info("seeds: %d total (%d from medium, %d carriers)",
+                len(seeds), len(medium_ids), len(carrier_ids))
+    return seeds, missing, decisions
 
 
 def biomass_precursors(model: cobra.Model) -> dict[str, str]:

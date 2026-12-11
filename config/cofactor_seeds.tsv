@@ -1,24 +1,35 @@
-# Cofactor / conserved-moiety seeds for the topological gapfilling step.
+# CANDIDATE conserved moieties / carriers considered for seeding.
 #
-# WHY THESE ARE NEEDED: meneco reasons about *producibility* on the reaction
-# network and ignores stoichiometry. A cofactor pair such as NAD+/NADH is only
-# ever recycled, never made net from the medium, so without a seed meneco
-# declares every NAD-dependent reaction unusable and then "fixes" it by adding
-# large numbers of irrelevant reactions. Seeding the recycled carriers is the
-# standard fix (biomeneco does the same thing via identify_additional_seeds).
+# WHY SEEDS ARE NEEDED AT ALL: meneco reasons about producibility on the
+# reaction network and ignores stoichiometry. A moiety that is only ever
+# recycled (never made net from the medium) makes every reaction that uses it
+# look dead, and the solver then "fixes" that by adding irrelevant reactions.
 #
-# This replaces data/raw/artefacts.txt from the previous MetaCyc run. That list
-# was mostly MetaCyc generic classes (Acceptor, Donor-H2, Reduced-ferredoxins,
-# ACYL-COA, NAD-P-OR-NOP, ...) which do not exist in a real model: 20 of its 34
-# entries have no counterpart here. Because our candidate reactions come from
-# the curated template rather than from MetaCyc, those placeholders are not
-# needed at all.
+# WHY THIS IS ONLY A CANDIDATE LIST: seeding too much is just as damaging as
+# seeding too little. Seeding ATP in the first run hid the draft's real defect -
+# it makes no net ATP, because phosphoglycerate mutase (r_0893) is missing - so
+# meneco had no reason to repair glycolysis and the gapfilled model did not grow.
 #
-# Metabolites are given by NAME, not id: each name is expanded to every
-# compartment where the model has it, because a carrier is recycled separately
-# in each compartment. See scripts/03_make_seeds_targets.py.
+# THE RULE (applied in scripts/03, see seeds_targets.conserved_moiety_seeds):
+# a name below is seeded only if the CURATED TEMPLATE, which does grow on this
+# medium, cannot itself net-produce it. If the template can make it de novo then
+# the draft should be able to as well once the gap is filled, so it stays a
+# target rather than becoming an assumption. The decision for every name is
+# recorded in results/qc/seeds_targets_report.json.
 #
-metabolite_name	why
+# Measured against rhto-GEM v1.3.0 on the glucose medium:
+#   seeded      NAD(H), NADP(H), coenzyme A, acetyl-CoA, thioredoxin,
+#               ubiquinone-6/ubiquinol-6, ferri/ferrocytochrome c, biotin,
+#               and all 20 free tRNAs
+#   not seeded  ATP/ADP/AMP, GTP/GDP, UTP/UDP, CTP/CDP, FAD(H2)/FMN,
+#               glutathione (+disulfide), SAM/SAH, pyridoxal 5'-phosphate
+#
+# Free tRNAs are added automatically by name pattern (tRNA(Xxx)), not listed
+# here. They matter: a charged tRNA is regenerated only by the protein
+# pseudoreaction, so without free tRNA as a seed the whole protein pool is
+# declared "never producible" and biomass can never be reached.
+#
+metabolite_name	why_it_is_a_candidate
 ATP	energy carrier, recycled
 ADP	energy carrier, recycled
 AMP	energy carrier, recycled
@@ -32,9 +43,9 @@ NAD	redox carrier, recycled
 NADH	redox carrier, recycled
 NADP(+)	redox carrier, recycled
 NADPH	redox carrier, recycled
-FAD	flavin carrier, protein-bound and recycled
-FADH2	flavin carrier, protein-bound and recycled
-FMN	flavin carrier, protein-bound and recycled
+FAD	flavin carrier, usually protein-bound
+FADH2	flavin carrier, usually protein-bound
+FMN	flavin carrier, usually protein-bound
 coenzyme A	acyl carrier moiety, recycled
 acetyl-CoA	acyl carrier moiety, recycled
 glutathione	thiol redox buffer, recycled
@@ -43,8 +54,8 @@ TRX1	thioredoxin, protein carrier, recycled
 TRX1 disulphide	thioredoxin, protein carrier, recycled
 ubiquinone-6	mitochondrial quinone pool, recycled
 ubiquinol-6	mitochondrial quinone pool, recycled
-ferricytochrome c	respiratory electron carrier, recycled
-ferrocytochrome c	respiratory electron carrier, recycled
+ferricytochrome c	respiratory electron carrier, protein, recycled
+ferrocytochrome c	respiratory electron carrier, protein, recycled
 S-adenosyl-L-methionine	methyl donor, recycled via SAH
 S-adenosyl-L-homocysteine	methyl donor, recycled via SAM
 pyridoxal 5'-phosphate	enzyme-bound cofactor
