@@ -54,10 +54,6 @@ def main() -> int:
     parser.add_argument("--max-solutions", type=int, default=None)
     parser.add_argument("--no-astaxanthin-module", action="store_true",
                         help="gapfill for growth only, leaving the curated module out")
-    parser.add_argument("--force-core", action="store_true",
-                        help="restore config/forced_core_reactions.tsv to the draft "
-                             "before gapfilling; see that file for why each one's "
-                             "absence is an orthology artefact rather than biology")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -72,15 +68,6 @@ def main() -> int:
 
     draft = load_model(cfg.path("inputs.draft_model"), cfg.solver)
 
-    forced: list[str] = []
-    if args.force_core:
-        template = load_model(cfg.path("inputs.template_model"), cfg.solver)
-        rows = [ln.split("\t")[0].strip()
-                for ln in (cfg.root / "config" / "forced_core_reactions.tsv").read_text().splitlines()
-                if ln.strip() and not ln.lstrip().startswith("#") and not ln.startswith("reaction_id")]
-        forced = [rid for rid in rows if rid not in draft.reactions]
-        draft.add_reactions([template.reactions.get_by_id(rid).copy() for rid in forced])
-        log.info("forced %d curated core reactions into the draft: %s", len(forced), forced)
 
     module_reactions: list[str] = []
     if not args.no_astaxanthin_module:
@@ -147,7 +134,6 @@ def main() -> int:
             "solver": cfg.solver,
             "astaxanthin_module": not args.no_astaxanthin_module,
             "astaxanthin_module_reactions": module_reactions,
-            "forced_core_reactions": forced,
         },
         "counts": {
             "candidate_reactions": len(gap_filler.universal_model.reactions),

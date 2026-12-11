@@ -41,14 +41,19 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `(?)` needs a decision
 - [x] Define the **medium** in `config/medium.tsv`: glucose is the only carbon source, plus the template's mineral uptakes (NH4+, O2, Pi, SO4, H2O, H+, Fe2+, K, Na). The other carbon sources in `seeds.txt` are deliberately left out
 - [ ] Check the gene IDs: the draft has `RHTO_*` genes. No OrthoFinder table is available, so treat the draft's gene list as given; revisit in Phase 6
 
-## Phase 2: ID mapping table (MetaNetX as the hub)
-- [ ] Download MNXref `chem_xref.tsv`, `reac_xref.tsv`, `chem_prop.tsv` (note the release version) → `data/external/mnx/`
-- [ ] `src/gapfill/mapping.py`: build `data/processed/id_map_metabolites.tsv` with columns `model_id, compartment, mnx_id, metacyc, kegg, bigg, chebi, name, source`
-  - main route: model `metanetx.chemical` annotation → MNX → MetaCyc/KEGG
-  - backup route: the model's direct `metacyc.compound` / `kegg.compound` annotations, then exact name match. Each row records which route matched it
-- [ ] Same for reactions → `id_map_reactions.tsv`
-- [ ] Convert `seeds/targets/artefacts.txt` → `s_` IDs (+ compartment). Report the unmapped ones and resolve them by hand into `config/manual_mappings.tsv` (which is under version control)
-- [ ] Tests: `WATER`, `CO-A`, `SER`, `GLT`, `ATP` must map; the mapping must be deterministic; report one-to-many mappings
+## Phase 2: ID mapping — NOT NEEDED (resolved 2026-12-11)
+No MetaNetX table and no translation code were built, because none are required.
+The draft was produced *from* the template by orthology and is a strict subset of
+it: 0 reactions and 0 metabolites in the draft are absent from the template. Draft
+and universal model are therefore already one namespace (`r_xxxx`/`s_xxxx`, same
+14 compartments), so nothing is translated anywhere in the pipeline.
+
+The one translation that exists is `config/targets_mapped.tsv`: 37 of the 38
+MetaCyc targets from the previous run mapped to model ids via the model's own
+`metacyc.compound` annotations plus name matching. It is used **only** to
+cross-check against that run (27 of 29 current targets agree) and is not part of
+the pipeline. An ID table would only have been needed if the universal model had
+stayed KEGG-based, as biomeneco's bundled one is.
 
 ## Phase 3: Universal model (?) decision needed, see the options below
 - [ ] Build `data/processed/universal_tier1.xml` from the template (the 546 reactions missing from the draft, plus all their metabolites)
@@ -100,17 +105,29 @@ model grows. `scripts/04_run_gapfill.py --run-id <id> [--no-astaxanthin-module]`
 - [x] `scripts/05_finish_stoichiometric.py`: verified minimal MILP completion
       over the same candidates. **Model grows: 0.0700 with full maintenance
       (template 0.0740)**, 0 blocked biomass precursors, no artificial sinks
-- [ ] **(?) DECISION: force the conserved core reactions in.** The minimal
+- [x] **RETRACTED (2026-12-11): "complete with the reactions the template uses".**
+      I proposed selecting candidates by whether the template carries flux through
+      them, because it reproduced the template's fluxes exactly. That exactness was
+      the tell, and the user spotted it: it is circular. The template needs 448
+      reactions to grow, 414 are already in the draft, and the 34 "template-active
+      candidates" are precisely the rest - so draft+34 contains every reaction the
+      template uses. Growth is then forced to equal the template's and pFBA returns
+      the same distribution. It selects the answer using the answer, and produces an
+      *R. toruloides* model with a Phaffia label. Reverted; not in the code.
+- [ ] **(?) DECISION: what to do about phosphoglycerate mutase (`r_0893`).** The minimal
       completion is not the biologically correct one: it repaired ATP supply via
       respiration and left out phosphoglycerate mutase `r_0893` because that was
       one reaction cheaper. In the resulting model **pyruvate kinase and enolase
       carry exactly zero flux** and carbon reaches the TCA cycle via the pentose
       phosphate pathway — not what a glucose-grown yeast does.
-      `config/forced_core_reactions.tsv` lists the four reactions whose absence
-      is almost certainly an orthology artefact (`r_0893`; `r_0438` complex IV,
-      whose GPR needs mitochondrially encoded COX1/2/3 that OrthoFinder cannot
-      see; `r_1021` complex II; `t_0001` complex I). Run with
-      `scripts/04 --force-core` and compare.
+      Gapfilling will never add it, because once respiration is repaired the
+      network does not *need* it - it is only needed for a realistic flux
+      distribution, which is not what the objective measures. So it is a curation
+      call, and it should rest on evidence: does the Phaffia genome contain a PGM
+      gene? The template's GPR is an OR over three genes (RHTO_04793 /
+      RHTO_07535 / RHTO_07773) and no free-living yeast lacks this step, so its
+      absence from the draft is far more likely an orthology artefact. Checking
+      that one gene is cheap and decisive, unlike checking all 24.
 - [ ] Keep every completion, not just the first; compare the 20 enumerated ones
 
 ## Phase 5b: astaxanthin (the model now grows, so this is live)
@@ -118,6 +135,19 @@ model grows. `scripts/04_run_gapfill.py --run-id <id> [--no-astaxanthin-module]`
 - [ ] Report max astaxanthin flux and the growth/production trade-off
 - [ ] Decide then whether astaxanthin goes into the biomass equation; that needs
       a measured content (mg/g DW) for the strain and condition
+
+## Known structural limitation of this design (read before interpreting results)
+The universal model IS the curated *R. toruloides* GEM, so gapfilling can only
+ever restore *R. toruloides* reactions. The final model is therefore
+"*R. toruloides* minus what orthology removed, plus what gapfilling restored".
+Genuinely Phaffia-specific biology can enter only by curation - which is exactly
+what the astaxanthin module is. This was a deliberate trade-off (it is why no ID
+mapping is needed and why compartments are always right), but it means the model
+should not be presented as an independent reconstruction of Phaffia metabolism.
+
+The current result is nevertheless a real, non-circular one: 28 template-active
+reactions are absent from it, so its growth is not forced to match, and 487 of
+2184 shared reactions (22%) carry a different flux.
 
 ## Phase 6: Validate and compare
 - [ ] FBA on the medium with NGAM restored: μ > 0, and compare with the template (0.074)
