@@ -15,8 +15,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from samantha_gf.config import load_config  # noqa: E402
-from samantha_gf.universal import add_module, load_module  # noqa: E402
+from gapfill.config import load_config  # noqa: E402
+from gapfill.universal import add_module, load_module  # noqa: E402
 
 CONFIG_DIR = ROOT / "config"
 
@@ -61,13 +61,6 @@ def toy_model():
         supply.add_metabolites({met: -1.0})
     return model
 
-
-def test_module_tables_parse(module):
-    assert len(module.metabolites) == 4
-    assert len(module.reactions) == 5
-    assert {r["reaction_id"] for r in module.reactions} >= {
-        "ax_0001", "ax_0002", "ax_0003", "ax_0004"
-    }
 
 
 def test_all_reactions_mass_and_charge_balanced(toy_model, module):

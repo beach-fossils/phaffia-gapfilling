@@ -1,0 +1,133 @@
+metabolite_id	name	compartment
+s_0373	acetyl-CoA	c
+s_0376	acetyl-CoA	m
+s_0377	acetyl-CoA	n
+s_0378	acetyl-CoA	p
+s_0394	ADP	c
+s_0395	ADP	er
+s_0397	ADP	m
+s_0398	ADP	n
+s_0399	ADP	p
+s_0420	ammonium	e
+s_0423	AMP	c
+s_0424	AMP	m
+s_0425	AMP	n
+s_0426	AMP	p
+s_0434	ATP	c
+s_0435	ATP	er
+s_0437	ATP	m
+s_0438	ATP	n
+s_0439	ATP	p
+s_0451	biotin	c
+s_0452	biotin	e
+s_0467	CDP	c
+s_0468	CDP	n
+s_0529	coenzyme A	c
+s_0530	coenzyme A	er
+s_0531	coenzyme A	lp
+s_0532	coenzyme A	m
+s_0533	coenzyme A	n
+s_0534	coenzyme A	p
+s_0539	CTP	c
+s_0541	CTP	m
+s_0565	D-glucose	e
+s_0687	FAD	c
+s_0688	FAD	m
+s_0689	FADH2	c
+s_0690	FADH2	m
+s_0709	ferricytochrome c	m
+s_0710	ferrocytochrome c	m
+s_0714	FMN	c
+s_0715	FMN	e
+s_0716	FMN	m
+s_0739	GDP	c
+s_0740	GDP	g
+s_0741	GDP	m
+s_0742	GDP	n
+s_0750	glutathione	c
+s_0751	glutathione	e
+s_0752	glutathione	m
+s_0753	glutathione	v
+s_0754	glutathione disulfide	c
+s_0755	glutathione disulfide	e
+s_0756	glutathione disulfide	m
+s_0785	GTP	c
+s_0786	GTP	m
+s_0796	H+	e
+s_0805	H2O	e
+s_0925	iron(2+)	e
+s_1198	NAD	c
+s_1199	NAD	er
+s_1200	NAD	m
+s_1201	NAD	n
+s_1202	NAD	p
+s_1203	NADH	c
+s_1204	NADH	er
+s_1205	NADH	m
+s_1206	NADH	p
+s_1207	NADP(+)	c
+s_1208	NADP(+)	er
+s_1210	NADP(+)	m
+s_1211	NADP(+)	p
+s_1212	NADPH	c
+s_1213	NADPH	er
+s_1214	NADPH	m
+s_1215	NADPH	p
+s_1277	oxygen	e
+s_1324	phosphate	e
+s_1374	potassium	e
+s_1393	pyridoxal 5'-phosphate	c
+s_1413	S-adenosyl-L-homocysteine	c
+s_1415	S-adenosyl-L-homocysteine	m
+s_1416	S-adenosyl-L-methionine	c
+s_1418	S-adenosyl-L-methionine	e
+s_1419	S-adenosyl-L-methionine	m
+s_1438	sodium	e
+s_1468	sulphate	e
+s_1535	ubiquinol-6	m
+s_1537	ubiquinone-6	m
+s_1538	UDP	c
+s_1539	UDP	g
+s_1540	UDP	n
+s_1559	UTP	c
+s_1560	UTP	m
+s_1616	TRX1	c
+s_1617	TRX1	m
+s_1618	TRX1	n
+s_1619	TRX1	p
+s_1620	TRX1 disulphide	c
+s_1621	TRX1 disulphide	m
+s_1622	TRX1 disulphide	n
+s_1623	TRX1 disulphide	p
+s_2785	coenzyme A	erm
+s_2799	NADPH	erm
+s_2800	NADP(+)	erm
+s_2818	NADH	erm
+s_2820	NAD	erm
+s_2831	ATP	erm
+s_2833	AMP	erm
+s_2840	ATP	lp
+s_2842	AMP	lp
+s_2856	ATP	ce
+s_2952	NADPH	lp
+s_2953	NADP(+)	lp
+s_3083	CTP	erm
+s_3093	CTP	mm
+s_3182	S-adenosyl-L-methionine	erm
+s_3183	S-adenosyl-L-homocysteine	erm
+s_3215	CDP	erm
+s_3321	coenzyme A	mm
+s_3324	ADP	ce
+s_3341	ATP	vm
+s_3342	ADP	vm
+s_3359	ATP	gm
+s_3360	ADP	gm
+s_3818	S-adenosyl-L-methionine	n
+s_3820	S-adenosyl-L-homocysteine	n
+s_3831	glutathione	er
+s_3843	glutathione	p
+s_3849	glutathione disulfide	p
+s_3881	ATP	v
+s_3883	ADP	v
+s_3892	GDP	er
+s_3987	ADP	erm

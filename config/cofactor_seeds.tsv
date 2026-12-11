@@ -1,0 +1,51 @@
+# Cofactor / conserved-moiety seeds for the topological gapfilling step.
+#
+# WHY THESE ARE NEEDED: meneco reasons about *producibility* on the reaction
+# network and ignores stoichiometry. A cofactor pair such as NAD+/NADH is only
+# ever recycled, never made net from the medium, so without a seed meneco
+# declares every NAD-dependent reaction unusable and then "fixes" it by adding
+# large numbers of irrelevant reactions. Seeding the recycled carriers is the
+# standard fix (biomeneco does the same thing via identify_additional_seeds).
+#
+# This replaces data/raw/artefacts.txt from the previous MetaCyc run. That list
+# was mostly MetaCyc generic classes (Acceptor, Donor-H2, Reduced-ferredoxins,
+# ACYL-COA, NAD-P-OR-NOP, ...) which do not exist in a real model: 20 of its 34
+# entries have no counterpart here. Because our candidate reactions come from
+# the curated template rather than from MetaCyc, those placeholders are not
+# needed at all.
+#
+# Metabolites are given by NAME, not id: each name is expanded to every
+# compartment where the model has it, because a carrier is recycled separately
+# in each compartment. See scripts/03_make_seeds_targets.py.
+#
+metabolite_name	why
+ATP	energy carrier, recycled
+ADP	energy carrier, recycled
+AMP	energy carrier, recycled
+GTP	energy carrier, recycled
+GDP	energy carrier, recycled
+UTP	energy carrier, recycled
+UDP	energy carrier, recycled
+CTP	energy carrier, recycled
+CDP	energy carrier, recycled
+NAD	redox carrier, recycled
+NADH	redox carrier, recycled
+NADP(+)	redox carrier, recycled
+NADPH	redox carrier, recycled
+FAD	flavin carrier, protein-bound and recycled
+FADH2	flavin carrier, protein-bound and recycled
+FMN	flavin carrier, protein-bound and recycled
+coenzyme A	acyl carrier moiety, recycled
+acetyl-CoA	acyl carrier moiety, recycled
+glutathione	thiol redox buffer, recycled
+glutathione disulfide	thiol redox buffer, recycled
+TRX1	thioredoxin, protein carrier, recycled
+TRX1 disulphide	thioredoxin, protein carrier, recycled
+ubiquinone-6	mitochondrial quinone pool, recycled
+ubiquinol-6	mitochondrial quinone pool, recycled
+ferricytochrome c	respiratory electron carrier, recycled
+ferrocytochrome c	respiratory electron carrier, recycled
+S-adenosyl-L-methionine	methyl donor, recycled via SAH
+S-adenosyl-L-homocysteine	methyl donor, recycled via SAM
+pyridoxal 5'-phosphate	enzyme-bound cofactor
+biotin	enzyme-bound cofactor, also taken up

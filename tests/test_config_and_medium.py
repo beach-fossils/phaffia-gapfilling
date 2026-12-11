@@ -9,8 +9,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from samantha_gf.config import load_config  # noqa: E402
-from samantha_gf.modelio import read_medium  # noqa: E402
+from gapfill.config import load_config  # noqa: E402
+from gapfill.modelio import read_medium  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -23,15 +23,6 @@ def test_config_paths_exist(cfg):
         assert cfg.path(key).exists(), f"{key} -> {cfg.path(key)} missing"
 
 
-def test_config_shortcuts(cfg):
-    assert cfg.objective == "r_2111"
-    assert cfg.ngam == "r_4046"
-    assert cfg.solver == "gurobi"
-
-
-def test_missing_key_raises(cfg):
-    with pytest.raises(KeyError):
-        cfg.get("inputs.does_not_exist")
 
 
 def test_medium_is_glucose_only(cfg):

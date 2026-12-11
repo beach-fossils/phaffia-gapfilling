@@ -69,4 +69,4 @@ def setup_logging(logfile: Path | None = None, level: int = logging.INFO) -> log
         handlers=handlers,
         force=True,
     )
-    return logging.getLogger("samantha_gf")
+    return logging.getLogger("gapfill")

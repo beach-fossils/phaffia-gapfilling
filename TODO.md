@@ -26,7 +26,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `(?)` needs a decision
 - [x] `git init`, add `.gitignore` (results/, data/interim/, *.lp, __pycache__, .DS_Store, biomeneco/)
 - [x] Reorganise the folders (approved 2026-12-11):
   ```
-  config/  data/raw/  data/interim/  data/processed/  scripts/  src/samantha_gf/  tests/  results/  biomeneco/
+  config/  data/raw/  data/interim/  data/processed/  scripts/  src/gapfill/  tests/  results/  biomeneco/
   ```
 - [x] Move the raw inputs to `data/raw/` (made read-only), rename: draft → `phaffia_draft.sbml`, template → `rhto_gem_v1.3.0.sbml`, csv → `previous_m2m_solution.tsv`; write `data/raw/SHA256SUMS`. Raw files are not in git (only README + checksums)
 - [x] Clone biomeneco, branch `gap_filler_model` → `./biomeneco` (HEAD `1fa80ff`)
@@ -43,7 +43,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `(?)` needs a decision
 
 ## Phase 2: ID mapping table (MetaNetX as the hub)
 - [ ] Download MNXref `chem_xref.tsv`, `reac_xref.tsv`, `chem_prop.tsv` (note the release version) → `data/external/mnx/`
-- [ ] `src/samantha_gf/mapping.py`: build `data/processed/id_map_metabolites.tsv` with columns `model_id, compartment, mnx_id, metacyc, kegg, bigg, chebi, name, source`
+- [ ] `src/gapfill/mapping.py`: build `data/processed/id_map_metabolites.tsv` with columns `model_id, compartment, mnx_id, metacyc, kegg, bigg, chebi, name, source`
   - main route: model `metanetx.chemical` annotation → MNX → MetaCyc/KEGG
   - backup route: the model's direct `metacyc.compound` / `kegg.compound` annotations, then exact name match. Each row records which route matched it
 - [ ] Same for reactions → `id_map_reactions.tsv`
