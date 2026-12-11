@@ -1,0 +1,49 @@
+# Astaxanthin biosynthesis module for Xanthophyllomyces dendrorhous (Phaffia rhodozyma)
+#
+# WHY THIS IS A HAND-CURATED MODULE AND NOT GAPFILLED:
+# astaxanthin is absent from rhto-GEM (R. toruloides makes torulene/torularhodin
+# instead), so a universal model built from the template can never produce it.
+# These reactions are therefore added explicitly, not discovered.
+#
+# ROUTE (X. dendrorhous specific, NOT the bacterial CrtW/CrtZ route):
+#   beta-carotene -> echinenone -> 3-hydroxyechinenone -> phoenicoxanthin -> astaxanthin
+# A single bifunctional cytochrome P450 monooxygenase, astaxanthin synthase
+# (CrtS / CYP5491), performs both the 4-ketolation and the 3-hydroxylation, using
+# electrons delivered by cytochrome P450 reductase (CrtR). CrtR is essential:
+# crtR-deletion strains accumulate beta-carotene and make no astaxanthin.
+# Refs: Ojima et al. 2006 Mol Genet Genomics 275:148-158 (crtS);
+#       Alvarez et al. 2006 Fungal Genet Biol 43:261-272 (crtS);
+#       Alcaino et al. 2008 BMC Microbiol 8:169 (crtR);
+#       Martin et al. 2008 Appl Microbiol Biotechnol 79:439-449 (route/intermediates).
+#
+# The generic Donor-H2/Acceptor pairs used by MetaCyc (RXN-8184, RXN-8185,
+# RXN-19151, RXN-8189, RXN-8190) are replaced by NADPH/NADP+, which is what the
+# P450 reductase actually uses. Every reaction below is mass- and charge-balanced
+# (checked by scripts/02_build_universal.py; the run fails if any is not).
+#
+# Compartment: cytosol (c), where the model already keeps beta-carotene (m_0117).
+# In vivo carotenogenesis is ER/lipid-droplet associated; rhto-GEM already
+# simplifies this to (c) for the upstream steps (t_0002-t_0008), so we stay
+# consistent rather than introduce a compartment the rest of the pathway lacks.
+#
+# Columns:
+#   reaction_id    new reaction id (ax_* so added reactions are easy to spot)
+#   name           human-readable name
+#   gpr            gene-protein-reaction rule; placeholder gene names, see note
+#   equation       cobra-style equation using MODEL metabolite ids
+#   lower_bound    irreversible oxygenase steps -> 0
+#   upper_bound    1000
+#   ec             EC number
+#   reference      literature / MetaCyc anchor
+#
+# NOTE ON GENES: the draft carries R. toruloides gene ids (RHTO_*) and has no
+# Phaffia crt genes. crtS/crtR are given as named placeholders so the module is
+# visibly transgenic/native-Phaffia rather than silently gene-less. Replace with
+# real X. dendrorhous locus tags once a Phaffia annotation is available.
+#
+reaction_id	name	gpr	equation	lower_bound	upper_bound	ec	reference
+ax_0001	beta-carotene 4-ketolase (astaxanthin synthase CrtS)	crtS and crtR	m_0117 + 2.0 s_1212 + 2.0 s_0794 + 2.0 s_1275 --> ax_echi + 2.0 s_1207 + 3.0 s_0803	0	1000	1.14.99.63	MetaCyc RXN-8184; Ojima 2006
+ax_0002	echinenone 3-hydroxylase (CrtS)	crtS and crtR	ax_echi + s_1212 + s_0794 + s_1275 --> ax_3hecho + s_1207 + s_0803	0	1000	1.14.15.24	MetaCyc RXN-16455; Martin 2008
+ax_0003	3-hydroxyechinenone 4'-ketolase (CrtS)	crtS and crtR	ax_3hecho + 2.0 s_1212 + 2.0 s_0794 + 2.0 s_1275 --> ax_phoen + 2.0 s_1207 + 3.0 s_0803	0	1000	1.14.99.63	MetaCyc RXN-8185 analogue; Martin 2008
+ax_0004	phoenicoxanthin 3'-hydroxylase (CrtS)	crtS and crtR	ax_phoen + s_1212 + s_0794 + s_1275 --> ax_astax + s_1207 + s_0803	0	1000	1.14.15.24	MetaCyc RXN-19151 analogue; Ojima 2006
+ax_DM_astax	astaxanthin demand (intracellular accumulation)		ax_astax -->	0	1000		modelling sink: Phaffia stores astaxanthin in lipid droplets, it is not secreted

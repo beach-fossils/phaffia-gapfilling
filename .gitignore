@@ -1,0 +1,17 @@
+# third-party clone (tracked by its own git; SHA recorded in run manifests)
+biomeneco/
+# generated
+results/
+data/interim/
+data/external/
+*.lp
+*.log
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+# raw inputs: large, tracked by SHA256SUMS instead
+data/raw/*
+!data/raw/README.md
+!data/raw/SHA256SUMS

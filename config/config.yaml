@@ -1,0 +1,34 @@
+# Single source of truth for paths and run parameters. Paths are relative to the project root.
+project_root: .
+
+inputs:
+  draft_model: data/raw/phaffia_draft.sbml
+  template_model: data/raw/rhto_gem_v1.3.0.sbml
+  previous_seeds: data/raw/seeds.txt
+  previous_targets: data/raw/targets.txt
+  previous_artefacts: data/raw/artefacts.txt
+  previous_solution: data/raw/previous_m2m_solution.tsv
+  metacyc_padmet: data/raw/metacyc_23.0.padmet
+
+medium: config/medium.tsv          # glucose as the only carbon source
+
+model:
+  objective: r_2111                # growth
+  biomass: r_4041
+  ngam: r_4046                     # LB 3.3928; relaxed to 0 for gapfilling, restored for validation
+  hub_compartment: c               # transport hub (biomeneco default 'cytop')
+  extracellular_compartment: e
+
+universal:
+  tiers: [template]                # decided 2026-12-11: curated rhto-GEM only
+  output_dir: data/processed
+
+gapfill:
+  tool: biomeneco
+  biomeneco_path: biomeneco
+  max_solutions: 50
+  targets_source: [mapped_previous, bioiso]   # run A and run B
+
+solver: gurobi
+random_seed: 42
+results_dir: results

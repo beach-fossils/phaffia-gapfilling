@@ -1,0 +1,30 @@
+name: biomeneco_samantha
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      # biomeneco's own pins (see biomeneco/requirements.txt)
+      - cobra==0.26.3
+      - pandas~=1.5.2
+      - numpy~=1.23.5
+      - meneco==2.0.2
+      - clyngor-with-clingo
+      - clyngor~=0.4.2
+      - bioservices~=1.11.2
+      - biopython
+      - kegg-parser==0.0.5
+      - parallelbar~=1.3.1
+      - requests
+      - typing_extensions
+      - sympy~=1.11.1
+      - docplex
+      # solver: matches the licensed version already on this machine
+      - gurobipy==11.0.3   # 13.x breaks optlang 1.6.1 (addConstr signature); WLS license works with 11.x
+      # BioISO is not on PyPI
+      - git+https://github.com/BioSystemsUM/BioISO.git
+      # project tooling
+      - pyyaml
+      - pytest
