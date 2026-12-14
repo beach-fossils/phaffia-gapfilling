@@ -39,8 +39,8 @@ Needs a Gurobi licence. MetaNetX 4.5 is downloaded automatically and checked aga
 - **biomeneco** adds 10 reactions (histidine, phenylalanine, proline, lysine, riboflavin, heme,
   bicarbonate). The model does not grow yet: meneco checks that metabolites can be *reached*, not
   that mass and energy balance.
-- **The FBA step** adds 12 more (cytochrome c oxidase, ergosterol and sulphate assimilation in every
-  solution; the rest are interchangeable). Growth: **0.042 h⁻¹** (template: 0.075 h⁻¹).
+- **The FBA step** adds 12 more, including cytochrome c oxidase (energy), ergosterol and sulphate
+  assimilation. Growth: **0.042 h⁻¹**.
 
 ## Choices
 
@@ -55,10 +55,6 @@ Needs a Gurobi licence. MetaNetX 4.5 is downloaded automatically and checked aga
 
 ## Open points
 
-- **Genome evidence** for the 22 added reactions. This needs the Phaffia protein sequences the
-  draft's `g…` gene ids come from.
-- **Glycolysis**: phosphoglycerate mutase is still missing; energy comes from respiration.
-- **Astaxanthin**: the pathway module is ready in `config/astaxanthin_*`.
-- biomeneco on its own *C. vulgaris* example did not finish within 2 h, so it was not compared
-  with its published output.
-- The draft's organism tag still says *R. toruloides*.
+- Check whether the 22 added reactions make sense biologically for Phaffia.
+- Phosphoglycerate mutase is missing, so the lower part of glycolysis carries no flux.
+- Astaxanthin: the pathway module is ready (`config/astaxanthin_*`) but not yet added.
