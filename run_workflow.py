@@ -4,7 +4,7 @@
   conda run -n biomeneco_samantha python run_workflow.py                  # everything
   conda run -n biomeneco_samantha python run_workflow.py gapfill finalise # only these steps
 
-Steps: prepare, explore, gapfill, finalise, validate
+Steps: prepare, explore, gapfill, finalise, fba, validate
 """
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ STEPS = {
     "explore": ["scripts/run_notebook.py", "notebooks/1_explore_draft.ipynb"],  # draft vs template
     "gapfill": ["scripts/02_run_biomeneco.py", "--run-id", RUN_ID],       # biomeneco
     "finalise": ["scripts/03_finalise.py", "--run-id", RUN_ID],           # restore NGAM, list additions
+    "fba": ["scripts/04_fba_gapfill.py", "--run-id", RUN_ID],             # FBA gapfilling on top of biomeneco
     "validate": ["scripts/run_notebook.py", "notebooks/2_validate.ipynb"],  # gapfilled model vs template
 }
 
