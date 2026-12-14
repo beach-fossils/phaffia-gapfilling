@@ -1,56 +1,42 @@
-# Single source of truth for the workflow. Paths are relative to the project root.
-# Every value that is a modelling choice carries the reason for it.
+# workflow settings. paths are relative to the project root.
 
 inputs:
-  draft_model: data/raw/phaffia_draft.sbml        # the model to gapfill
-  template_model: data/raw/rhto_gem_v1.3.0.sbml   # curated R. toruloides GEM = biomeneco's universal model
-  seeds: data/raw/seeds.txt                       # medium compounds (MetaCyc ids), from the previous run
-  artefacts: data/raw/artefacts.txt               # cofactors assumed available (MetaCyc ids) -> biomeneco sinks
+  draft_model: data/raw/phaffia_draft.sbml
+  template_model: data/raw/rhto_gem_v1.3.0.sbml   # curated r. toruloides model = universal model
+  seeds: data/raw/seeds.txt                       # medium (metacyc ids)
+  artefacts: data/raw/artefacts.txt               # cofactors assumed available (metacyc ids)
 
-prepared:                                         # written by step 1: compartment added to metabolite names
+prepared:                                         # written by step 1 (compartment in metabolite names)
   draft_model: data/processed/draft.xml
   template_model: data/processed/template.xml
 
-metanetx:                                         # only used to translate seeds.txt and artefacts.txt
-  release: "4.5"
-  url: https://www.metanetx.org/ftp/4.5
-  dir: data/external/mnx/4.5                      # chem_xref.tsv + chem_depr.tsv, checksums in SHA256SUMS
+metanetx:
+  dir: data/external/mnx/4.5                      # only used to translate seeds.txt / artefacts.txt
 
-manual_mapping: config/manual_mapping.tsv          # reviewed decisions where MetaNetX cannot decide
+manual_mapping: config/manual_mapping.tsv          # reviewed cases metanetx cannot decide
 
 medium:
-  # "Use only glucose": the other carbon sources listed in seeds.txt are left out.
-  exclude: [MALTOSE, SUCROSE, L-ARABINOSE, CELLOBIOSE, BETA-D-FRUCTOSE, D-Xylopyranose]
-  # Only the carbon source sets the growth rate. 1 mmol/gDW/h is the template's own glucose bound.
-  glucose: [ALPHA-GLUCOSE, GLC, Glucopyranose]   # all map to the model's single D-glucose
-  glucose_uptake: 1.0
-  # Carbon-containing supplements (vitamins) get a trace bound: enough for biosynthesis, too little
-  # to serve as a second carbon source. Validation reports how much is actually taken up.
-  vitamin_uptake: 0.01
+  exclude: [MALTOSE, SUCROSE, L-ARABINOSE, CELLOBIOSE, BETA-D-FRUCTOSE, D-Xylopyranose]   # glucose only
+  glucose: [ALPHA-GLUCOSE, GLC, Glucopyranose]    # all map to the model's d-glucose
+  glucose_uptake: 1.0                             # same as the template
   vitamins: [THIAMINE, PYRIDOXINE, MYO-INOSITOL, BIOTIN, PANTOTHENATE]
-  # Everything else (O2, water, ions) is not limiting.
+  vitamin_uptake: 0.01                            # trace, so vitamins can't be a carbon source
   other_uptake: 1000
 
 sinks:
-  # Cofactors are recycled separately in each compartment, so a sink is created in every
-  # compartment where the model has the cofactor (as in biomeneco's C. vulgaris example).
-  all_compartments: true
+  all_compartments: true                          # cofactors are recycled in every compartment
 
 model:
-  objective: r_4041        # biomass reaction = biomeneco's objective_function_id (mirrors e_Biomass)
-  protein_pool_name: protein [cytoplasm]   # name of the protein biomass precursor (biomeneco's protein_id; merlin: e-Protein)
-  growth: r_2111           # growth drain on biomass, used for FBA validation
-  ngam: r_4046             # non-growth maintenance; relaxed to 0 during curation/gapfilling, restored after
+  objective: r_4041                               # biomass reaction (biomeneco objective)
+  protein_pool_name: protein [cytoplasm]          # biomeneco's protein_id
+  growth: r_2111
+  ngam: r_4046                                    # relaxed during gapfilling, restored after
 
 biomeneco:
-  path: biomeneco          # clone, branch feat/namespace-agnostic; the run records its commit
-  max_solutions: 100       # MenecoRunner's default
-  # The universal model already has curated compartments and transports, so biomeneco uses it
-  # as it is instead of cloning it into every compartment (from_folder compartmentalised_universal).
-  compartmentalised_universal: true
-  # biomeneco prunes its 11,388-reaction KEGG universal to related KEGG pathways for speed.
-  # The R. toruloides universal has 2,723 reactions, so that pruning is not needed.
-  temporary_universal_model: false
+  path: biomeneco
+  max_solutions: 100                              # MenecoRunner default
+  compartmentalised_universal: true               # universal already has curated compartments
+  temporary_universal_model: false                # pruning only needed for the big kegg universal
 
 solver: gurobi
 results_dir: results
