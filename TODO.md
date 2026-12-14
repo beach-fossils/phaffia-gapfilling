@@ -63,7 +63,7 @@ Source: `biomeneco/tests/data.zip`, with *C. vulgaris* (10 compartments) and *L.
 
 | | |
 |---|---|
-| Metabolites with a KEGG ID in the model's own annotations | 1325 / 2039 (65%). All have a single KEGG ID |
+| Metabolites with a KEGG ID in the model's own annotations | 1325 / 2039 (65%): 1174 with one KEGG ID, 151 with several. *(Corrected 2026-12-14: an earlier version said "all have a single KEGG ID". The model stores several IDs as one `;`-joined string, and the first count didn't split them.)* |
 | Collisions (two model metabolites, same KEGG ID, same compartment) | 4, e.g. α/β-fructose-6-phosphate |
 | Metabolites without a KEGG annotation | 714. Every metabolite has a MetaNetX ID, so **MetaNetX is how coverage is raised** |
 | Mapped KEGG compounds present in biomeneco's universal model | 585 / 681 (86%) |

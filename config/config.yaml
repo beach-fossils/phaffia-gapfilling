@@ -1,34 +1,45 @@
-# Single source of truth for paths and run parameters. Paths are relative to the project root.
-project_root: .
+# Single source of truth for the workflow. Paths are relative to the project root.
+# Every value that is a modelling choice carries the reason for it.
 
 inputs:
-  draft_model: data/raw/phaffia_draft.sbml
-  template_model: data/raw/rhto_gem_v1.3.0.sbml
-  previous_seeds: data/raw/seeds.txt
-  previous_targets: data/raw/targets.txt
-  previous_artefacts: data/raw/artefacts.txt
-  previous_solution: data/raw/previous_m2m_solution.tsv
-  metacyc_padmet: data/raw/metacyc_23.0.padmet
+  draft_model: data/raw/phaffia_draft.sbml        # the model to gapfill
+  template_model: data/raw/rhto_gem_v1.3.0.sbml   # curated R. toruloides GEM = biomeneco's universal model
+  seeds: data/raw/seeds.txt                       # medium compounds (MetaCyc ids), from the previous run
+  artefacts: data/raw/artefacts.txt               # cofactors assumed available (MetaCyc ids) -> biomeneco sinks
 
-medium: config/medium.tsv          # glucose as the only carbon source
+metanetx:                                         # only used to translate seeds.txt and artefacts.txt
+  release: "4.5"
+  url: https://www.metanetx.org/ftp/4.5
+  dir: data/external/mnx/4.5                      # chem_xref.tsv + chem_depr.tsv, checksums in SHA256SUMS
+
+manual_mapping: config/manual_mapping.tsv          # reviewed decisions where MetaNetX cannot decide
+
+medium:
+  # "Use only glucose": the other carbon sources listed in seeds.txt are left out.
+  exclude: [MALTOSE, SUCROSE, L-ARABINOSE, CELLOBIOSE, BETA-D-FRUCTOSE, D-Xylopyranose]
+  # Only the carbon source sets the growth rate. 1 mmol/gDW/h is the template's own glucose bound.
+  glucose: [ALPHA-GLUCOSE, GLC, Glucopyranose]   # all map to the model's single D-glucose
+  glucose_uptake: 1.0
+  # Carbon-containing supplements (vitamins) get a trace bound: enough for biosynthesis, too little
+  # to serve as a second carbon source. Validation reports how much is actually taken up.
+  vitamin_uptake: 0.01
+  vitamins: [THIAMINE, PYRIDOXINE, MYO-INOSITOL, BIOTIN, PANTOTHENATE]
+  # Everything else (O2, water, ions) is not limiting.
+  other_uptake: 1000
+
+sinks:
+  # Cofactors are recycled separately in each compartment, so a sink is created in every
+  # compartment where the model has the cofactor (as in biomeneco's C. vulgaris example).
+  all_compartments: true
 
 model:
-  objective: r_2111                # growth
-  biomass: r_4041
-  ngam: r_4046                     # LB 3.3928; relaxed to 0 for gapfilling, restored for validation
-  hub_compartment: c               # transport hub (biomeneco default 'cytop')
-  extracellular_compartment: e
+  objective: r_4041        # biomass reaction = biomeneco's objective_function_id (mirrors e_Biomass)
+  growth: r_2111           # growth drain on biomass, used for FBA validation
+  ngam: r_4046             # non-growth maintenance; relaxed to 0 during curation/gapfilling, restored after
 
-universal:
-  tiers: [template]                # decided 2026-12-11: curated rhto-GEM only
-  output_dir: data/processed
-
-gapfill:
-  tool: biomeneco
-  biomeneco_path: biomeneco
-  max_solutions: 50
-  targets_source: [mapped_previous, bioiso]   # run A and run B
+biomeneco:
+  path: biomeneco          # clone, branch feat/namespace-agnostic; the run records its commit
+  max_solutions: 100       # MenecoRunner's default
 
 solver: gurobi
-random_seed: 42
 results_dir: results

@@ -1,0 +1,112 @@
+#!/usr/bin/env python
+"""Step 1 - prepare biomeneco's inputs from your files.
+
+  seeds.txt     -> data/processed/medium.tsv   which draft exchange reactions to open, and how far
+  artefacts.txt -> data/processed/sinks.tsv    cofactors assumed available (biomeneco 'sinks')
+  both          -> data/processed/unmatched.tsv  everything that could not be used, with the reason
+
+MetaCyc ids are translated to draft metabolites by gapfill.mapping (manual decisions first,
+then the model's own MetaCyc annotations, then MetaNetX). The draft's network is not changed:
+a medium compound is used only if the draft already has an exchange reaction for it.
+
+Usage: python scripts/01_prepare_inputs.py [--config config/config.yaml]
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import cobra
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from gapfill.config import load_config, setup_logging  # noqa: E402
+from gapfill.mapping import MetaNetX, Translator, read_manual  # noqa: E402
+
+
+def first_column(path: Path) -> list[str]:
+    return [line.split("\t")[0].strip() for line in path.read_text().splitlines() if line.strip()]
+
+
+def write_tsv(path: Path, header: list[str], rows: list[list]) -> None:
+    with open(path, "w") as fh:
+        fh.write("\t".join(header) + "\n")
+        for row in rows:
+            fh.write("\t".join(str(x) for x in row) + "\n")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default=None)
+    args = parser.parse_args()
+    cfg = load_config(args.config)
+    out = cfg.root / "data/processed"
+    out.mkdir(parents=True, exist_ok=True)
+    log = setup_logging(out / "01_prepare_inputs.log")
+
+    draft = cobra.io.read_sbml_model(str(cfg.path("inputs.draft_model")))
+    translator = Translator(draft, MetaNetX.load(cfg.path("metanetx.dir")),
+                            read_manual(cfg.path("manual_mapping")))
+    medium_cfg = cfg.get("medium")
+    unmatched: list[list] = []
+
+    # --- medium -------------------------------------------------------------------------
+    medium: dict[str, list] = {}   # exchange id -> row
+    for metacyc_id in first_column(cfg.path("inputs.seeds")):
+        if metacyc_id in medium_cfg["exclude"]:
+            unmatched.append(["seeds.txt", metacyc_id, "excluded: not glucose (only carbon source)"])
+            continue
+        mets, method = translator.translate(metacyc_id)
+        if not mets:
+            unmatched.append(["seeds.txt", metacyc_id, method])
+            continue
+        exchanges = [r for m in mets if m.compartment == "e" for r in m.reactions if r.boundary]
+        if not exchanges:
+            where = sorted({m.compartment for m in mets})
+            unmatched.append(["seeds.txt", metacyc_id,
+                              f"in the draft ({mets[0].name}, compartments {where}) but no uptake "
+                              "reaction: not modelled as a medium component"])
+            continue
+        if metacyc_id in medium_cfg["glucose"]:
+            bound, role = -medium_cfg["glucose_uptake"], "carbon source"
+        elif metacyc_id in medium_cfg["vitamins"]:
+            bound, role = -medium_cfg["vitamin_uptake"], "vitamin (trace)"
+        else:
+            bound, role = -medium_cfg["other_uptake"], "not limiting"
+        for exchange in exchanges:
+            met = next(iter(exchange.metabolites))
+            if exchange.id in medium:              # e.g. three glucose anomers -> one exchange
+                medium[exchange.id][4] += f",{metacyc_id}"
+                continue
+            medium[exchange.id] = [exchange.id, met.id, met.name, bound, metacyc_id, method, role]
+    write_tsv(out / "medium.tsv",
+              ["exchange_id", "metabolite_id", "name", "lower_bound", "metacyc_ids", "method", "role"],
+              sorted(medium.values()))
+
+    # --- sinks (cofactors assumed available) ------------------------------------------------
+    sinks: dict[str, list] = {}
+    all_compartments = cfg.get("sinks")["all_compartments"]
+    for metacyc_id in first_column(cfg.path("inputs.artefacts")):
+        mets, method = translator.translate(metacyc_id)
+        if not mets:
+            unmatched.append(["artefacts.txt", metacyc_id, method])
+            continue
+        mets = translator.same_name_everywhere(mets) if all_compartments else \
+            [m for m in mets if m.compartment == "c"]
+        for met in mets:
+            sinks.setdefault(met.id, [met.id, met.name, met.compartment, metacyc_id, method])
+    write_tsv(out / "sinks.tsv", ["metabolite_id", "name", "compartment", "metacyc_id", "method"],
+              sorted(sinks.values()))
+
+    write_tsv(out / "unmatched.tsv", ["file", "metacyc_id", "reason"], unmatched)
+
+    log.info("medium: %d exchange reactions opened (%d from seeds.txt entries)",
+             len(medium), sum(len(r[4].split(",")) for r in medium.values()))
+    log.info("sinks: %d metabolites (%d cofactors, all compartments=%s)",
+             len(sinks), len({r[1] for r in sinks.values()}), all_compartments)
+    log.info("not used: %d entries, see %s", len(unmatched), out / "unmatched.tsv")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
