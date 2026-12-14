@@ -34,12 +34,19 @@ sinks:
 
 model:
   objective: r_4041        # biomass reaction = biomeneco's objective_function_id (mirrors e_Biomass)
+  protein_pool_name: protein   # name of the protein biomass precursor (biomeneco's protein_id; merlin: e-Protein)
   growth: r_2111           # growth drain on biomass, used for FBA validation
   ngam: r_4046             # non-growth maintenance; relaxed to 0 during curation/gapfilling, restored after
 
 biomeneco:
   path: biomeneco          # clone, branch feat/namespace-agnostic; the run records its commit
   max_solutions: 100       # MenecoRunner's default
+  # The universal model already has curated compartments and transports, so biomeneco uses it
+  # as it is instead of cloning it into every compartment (from_folder compartmentalised_universal).
+  compartmentalised_universal: true
+  # biomeneco prunes its 11,388-reaction KEGG universal to related KEGG pathways for speed.
+  # The R. toruloides universal has 2,723 reactions, so that pruning is not needed.
+  temporary_universal_model: false
 
 solver: gurobi
 results_dir: results
