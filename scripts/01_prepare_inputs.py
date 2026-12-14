@@ -4,6 +4,8 @@
   seeds.txt     -> data/processed/medium.tsv   which draft exchange reactions to open, and how far
   artefacts.txt -> data/processed/sinks.tsv    cofactors assumed available (biomeneco 'sinks')
   both          -> data/processed/unmatched.tsv  everything that could not be used, with the reason
+  draft, template -> data/processed/draft.xml, template.xml   compartment added to metabolite
+                                                 names ("ATP" -> "ATP [cytoplasm]"); ids unchanged
   biomeneco's utilities/cofactors.json (KEGG ids)
                 -> data/processed/cofactors.json  the same cofactors in model ids, for biomeneco's
                                                  own additional-seed step
@@ -26,6 +28,7 @@ import cobra
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gapfill.config import load_config, setup_logging  # noqa: E402
 from gapfill.mapping import MetaNetX, Translator, read_manual, split_ids  # noqa: E402
+from gapfill.modelio import add_compartment_to_names  # noqa: E402
 
 
 def first_column(path: Path) -> list[str]:
@@ -124,6 +127,13 @@ def main() -> int:
     log.info("sinks: %d metabolites (%d cofactors, all compartments=%s)",
              len(sinks), len({r[1] for r in sinks.values()}), all_compartments)
     log.info("not used: %d entries, see %s", len(unmatched), out / "unmatched.tsv")
+
+    # --- models with the compartment in metabolite names (after translation, which matches
+    #     on the original names) ----------------------------------------------------------------
+    for name, model in (("draft", draft), ("template", template)):
+        changed = add_compartment_to_names(model)
+        cobra.io.write_sbml_model(model, str(out / f"{name}.xml"))
+        log.info("%s: compartment added to %d metabolite names -> %s", name, changed, out / f"{name}.xml")
     log.info("biomeneco cofactors: %d of %d KEGG ids found in the template -> %d model metabolites; "
              "not in the template: %s", len(matched), len(kegg_cofactors), len(cofactors),
              sorted(set(kegg_cofactors) - set(matched)))

@@ -65,7 +65,7 @@ Source: `biomeneco/tests/data.zip`, with *C. vulgaris* (10 compartments) and *L.
 |---|---|
 | Metabolites with a KEGG ID in the model's own annotations | 1325 / 2039 (65%): 1174 with one KEGG ID, 151 with several. *(Corrected 2026-12-14: an earlier version said "all have a single KEGG ID". The model stores several IDs as one `;`-joined string, and the first count didn't split them.)* |
 | Collisions (two model metabolites, same KEGG ID, same compartment) | 4, e.g. α/β-fructose-6-phosphate |
-| Metabolites without a KEGG annotation | 714. Every metabolite has a MetaNetX ID, so **MetaNetX is how coverage is raised** |
+| Metabolites without a KEGG annotation | 714. MetaNetX IDs are on 1601 of 2039 metabolites (79%). *(Corrected 2026-12-14: an earlier version said every metabolite has one.)* |
 | Mapped KEGG compounds present in biomeneco's universal model | 585 / 681 (86%) |
 | Biomass building blocks | 41 / 60 KEGG and in the universal model, 7 KEGG but not in it, **12 with no KEGG equivalent** |
 
@@ -144,6 +144,9 @@ gapfilling. This should be known before running.
 - Their tests, and `results/` from the v1 runs.
 
 ---
+
+## Corrections (2026-12-14)
+- The draft's genes are **not** *R. toruloides* `RHTO_` IDs: 567 of 573 are `g…` IDs (presumably Phaffia's own); only 6 `RHTO_` remain.
 
 ## History
 

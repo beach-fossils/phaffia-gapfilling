@@ -7,6 +7,10 @@ inputs:
   seeds: data/raw/seeds.txt                       # medium compounds (MetaCyc ids), from the previous run
   artefacts: data/raw/artefacts.txt               # cofactors assumed available (MetaCyc ids) -> biomeneco sinks
 
+prepared:                                         # written by step 1: compartment added to metabolite names
+  draft_model: data/processed/draft.xml
+  template_model: data/processed/template.xml
+
 metanetx:                                         # only used to translate seeds.txt and artefacts.txt
   release: "4.5"
   url: https://www.metanetx.org/ftp/4.5
@@ -34,7 +38,7 @@ sinks:
 
 model:
   objective: r_4041        # biomass reaction = biomeneco's objective_function_id (mirrors e_Biomass)
-  protein_pool_name: protein   # name of the protein biomass precursor (biomeneco's protein_id; merlin: e-Protein)
+  protein_pool_name: protein [cytoplasm]   # name of the protein biomass precursor (biomeneco's protein_id; merlin: e-Protein)
   growth: r_2111           # growth drain on biomass, used for FBA validation
   ngam: r_4046             # non-growth maintenance; relaxed to 0 during curation/gapfilling, restored after
 

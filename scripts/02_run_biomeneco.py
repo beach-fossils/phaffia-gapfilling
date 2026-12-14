@@ -72,7 +72,7 @@ def main() -> int:
     objective = cfg.get("model.objective")
 
     # 1. the model biomeneco reads -------------------------------------------------------------
-    draft = cobra.io.read_sbml_model(str(cfg.path("inputs.draft_model")))
+    draft = cobra.io.read_sbml_model(str(cfg.path("prepared.draft_model")))
     medium = read_tsv(processed / "medium.tsv")
     for exchange in draft.exchanges:
         exchange.lower_bound = 0.0
@@ -100,7 +100,7 @@ def main() -> int:
         temporary_universal_model=cfg.get("biomeneco.temporary_universal_model"),
         objective_function_id=objective,
         max_solutions=cfg.get("biomeneco.max_solutions"),
-        universal_model_path=str(cfg.path("inputs.template_model")),
+        universal_model_path=str(cfg.path("prepared.template_model")),
         compartmentalised_universal=cfg.get("biomeneco.compartmentalised_universal"),
         protein_id=cfg.get("model.protein_pool_name"),
         cofactors_path=str(processed / "cofactors.json"),
