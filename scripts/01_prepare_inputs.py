@@ -4,6 +4,9 @@
   seeds.txt     -> data/processed/medium.tsv   which draft exchange reactions to open, and how far
   artefacts.txt -> data/processed/sinks.tsv    cofactors assumed available (biomeneco 'sinks')
   both          -> data/processed/unmatched.tsv  everything that could not be used, with the reason
+  biomeneco's utilities/cofactors.json (KEGG ids)
+                -> data/processed/cofactors.json  the same cofactors in model ids, for biomeneco's
+                                                 own additional-seed step
 
 MetaCyc ids are translated to draft metabolites by gapfill.mapping (manual decisions first,
 then the model's own MetaCyc annotations, then MetaNetX). The draft's network is not changed:
@@ -14,6 +17,7 @@ Usage: python scripts/01_prepare_inputs.py [--config config/config.yaml]
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -21,7 +25,7 @@ import cobra
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gapfill.config import load_config, setup_logging  # noqa: E402
-from gapfill.mapping import MetaNetX, Translator, read_manual  # noqa: E402
+from gapfill.mapping import MetaNetX, Translator, read_manual, split_ids  # noqa: E402
 
 
 def first_column(path: Path) -> list[str]:
@@ -100,11 +104,29 @@ def main() -> int:
 
     write_tsv(out / "unmatched.tsv", ["file", "metacyc_id", "reason"], unmatched)
 
+    # --- biomeneco's cofactor list, in model ids ----------------------------------------------
+    # biomeneco keys cofactors.json by KEGG compound id. Its additional-seed step looks the
+    # cofactors up among the universal model's metabolites, so they are translated through the
+    # universal (= template) model's own kegg.compound annotations, in every compartment.
+    template = cobra.io.read_sbml_model(str(cfg.path("inputs.template_model")))
+    kegg_cofactors = json.loads((cfg.path("biomeneco.path") / "utilities/cofactors.json").read_text())
+    by_kegg: dict[str, list[str]] = {}
+    for met in template.metabolites:
+        for kegg in split_ids(met.annotation.get("kegg.compound")):
+            by_kegg.setdefault(kegg, []).append(met.id)
+    cofactors = {mid: pathways for kegg, pathways in kegg_cofactors.items()
+                 for mid in by_kegg.get(kegg, [])}
+    (out / "cofactors.json").write_text(json.dumps(cofactors, indent=1, sort_keys=True))
+    matched = [k for k in kegg_cofactors if k in by_kegg]
+
     log.info("medium: %d exchange reactions opened (%d from seeds.txt entries)",
              len(medium), sum(len(r[4].split(",")) for r in medium.values()))
     log.info("sinks: %d metabolites (%d cofactors, all compartments=%s)",
              len(sinks), len({r[1] for r in sinks.values()}), all_compartments)
     log.info("not used: %d entries, see %s", len(unmatched), out / "unmatched.tsv")
+    log.info("biomeneco cofactors: %d of %d KEGG ids found in the template -> %d model metabolites; "
+             "not in the template: %s", len(matched), len(kegg_cofactors), len(cofactors),
+             sorted(set(kegg_cofactors) - set(matched)))
     return 0
 
 
