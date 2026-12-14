@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from gapfill.config import load_config  # noqa: E402
-from gapfill.universal import add_module, load_module  # noqa: E402
+from gapfill.curated_modules import add_module, load_module  # noqa: E402
 
 CONFIG_DIR = ROOT / "config"
 

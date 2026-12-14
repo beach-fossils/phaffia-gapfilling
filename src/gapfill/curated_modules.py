@@ -1,13 +1,9 @@
-"""Build the universal (candidate-reaction) model and the astaxanthin module.
+"""Hand-curated reaction modules (e.g. astaxanthin biosynthesis).
 
-Two distinct things live here, and the difference matters scientifically:
-
-* `build_template_universal` — candidate reactions for *gapfilling*. These are
-  reactions the curated template has and the draft lost; meneco chooses among
-  them. Nothing here is asserted to be true of Phaffia.
-* `load_astaxanthin_module` / `add_module` — reactions *asserted* to be present,
-  added unconditionally because astaxanthin biosynthesis is absent from the
-  template and so cannot be discovered by gapfilling.
+A module is a small table of metabolites and reactions that are *asserted*, not
+found by gapfilling: astaxanthin biosynthesis is absent from the R. toruloides
+template, so no candidate set drawn from it could ever discover it. Modules are
+added unconditionally and every reaction must be mass- and charge-balanced.
 """
 from __future__ import annotations
 
@@ -30,29 +26,6 @@ def _rows(path: str | Path) -> list[dict[str, str]]:
     return list(csv.DictReader(lines, delimiter="\t"))
 
 
-def build_template_universal(
-    template: cobra.Model, draft: cobra.Model, model_id: str = "universal_tier1"
-) -> cobra.Model:
-    """Reactions present in `template` but absent from `draft`, as a standalone model.
-
-    Metabolites and compartments are carried over unchanged, so the result shares
-    the draft's namespace exactly and needs no ID mapping. Each reaction is tagged
-    `gapfill_source=template` so the provenance of anything added later is known.
-    """
-    candidates = [r for r in template.reactions if r.id not in draft.reactions]
-    universal = cobra.Model(model_id)
-    universal.add_reactions([r.copy() for r in candidates])
-    for rxn in universal.reactions:
-        rxn.annotation[GAPFILL_SOURCE_KEY] = "template"
-    universal.compartments = {
-        c: template.compartments.get(c, c)
-        for c in {m.compartment for m in universal.metabolites}
-    }
-    logger.info(
-        "universal tier1: %d reactions, %d metabolites, %d compartments",
-        len(universal.reactions), len(universal.metabolites), len(universal.compartments),
-    )
-    return universal
 
 
 @dataclass
