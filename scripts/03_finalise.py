@@ -4,7 +4,7 @@
 Takes biomeneco's gapfilled model as it is, restores maintenance (NGAM, relaxed during
 gapfilling) and reports what was added. Nothing biomeneco decided is changed.
 
-Writes results/<run_id>/: final_model.xml, added_reactions.tsv, summary.json
+Writes results/<run_id>/: final_model.xml, added_reactions.csv, summary.json
 
 Usage: python scripts/03_finalise.py [--run-id biomass]
 """
@@ -42,8 +42,8 @@ def main() -> int:
     model.objective = cfg.get("model.growth")
 
     # medium exactly as biomeneco saw it
-    with open(cfg.root / "data/processed/medium.tsv") as fh:
-        medium = list(csv.DictReader(fh, delimiter="\t"))
+    with open(cfg.root / "data/processed/medium.csv") as fh:
+        medium = list(csv.DictReader(fh))
     for exchange in model.exchanges:
         exchange.lower_bound = 0.0
     for row in medium:
@@ -64,13 +64,15 @@ def main() -> int:
         growth_without_artificial = growth(model)
 
     added = [r for r in model.reactions if r.id not in draft.reactions and r not in artificial]
-    with open(run_dir / "added_reactions.tsv", "w") as fh:
-        fh.write("reaction_id\tname\tequation\tcompartments\tin_template\ttemplate_gene_rule\tgenome_evidence\n")
+    with open(run_dir / "added_reactions.csv", "w", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["reaction_id", "name", "equation", "compartments", "in_template",
+                         "template_gene_rule", "genome_evidence"])
         for r in sorted(added, key=lambda x: x.id):
             base = r.id.removesuffix("_universal")
             rule = template.reactions.get_by_id(base).gene_reaction_rule if base in template.reactions else ""
-            fh.write(f"{r.id}\t{r.name}\t{r.build_reaction_string(use_metabolite_names=True)}\t"
-                     f"{','.join(sorted(r.compartments))}\t{base in template.reactions}\t{rule}\tpending\n")
+            writer.writerow([r.id, r.name, r.build_reaction_string(use_metabolite_names=True),
+                             ";".join(sorted(r.compartments)), base in template.reactions, rule, "pending"])
 
     cobra.io.write_sbml_model(model, str(run_dir / "final_model.xml"))
     summary = {

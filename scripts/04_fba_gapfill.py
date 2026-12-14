@@ -6,7 +6,7 @@ gapfiller for the smallest set of missing template reactions with which the mode
 grows (biomass + energy cost, maintenance on, no free supplies). Every answer is verified
 by rebuilding the model.
 
-Writes results/<run_id>/: final_model_fba.xml, fba_gapfill.tsv
+Writes results/<run_id>/: final_model_fba.xml, fba_gapfill.csv
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def main() -> int:
     args = parser.parse_args()
     cfg = load_config()
     run_dir = cfg.results_dir / args.run_id
-    medium = pd.read_csv(cfg.root / "data/processed/medium.tsv", sep="\t")
+    medium = pd.read_csv(cfg.root / "data/processed/medium.csv")
 
     template = prepare(cobra.io.read_sbml_model(str(cfg.path("prepared.template_model"))), medium, cfg)
     model = prepare(cobra.io.read_sbml_model(str(run_dir / "final_model.xml")), medium, cfg)
@@ -76,7 +76,7 @@ def main() -> int:
         print(f"solution {i}: {len(ids)} reactions, verified growth {verified:.4g}")
     table = pd.DataFrame(rows, columns=["solution", "reaction", "name", "template_gene_rule", "verified_growth"])
     table["genome_evidence"] = "pending"
-    table.to_csv(run_dir / "fba_gapfill.tsv", sep="\t", index=False)
+    table.to_csv(run_dir / "fba_gapfill.csv", index=False)
 
     good = table[table.verified_growth >= min_growth * (1 - 1e-6)]
     if good.empty:

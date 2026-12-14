@@ -18,7 +18,7 @@ Everything that was done, in order. For how to run the workflow see `README.md`.
   this model, so both use the same ids and the models themselves needed no id translation.
 - **Only your two input files were translated.** `seeds.txt` (medium) and `artefacts.txt`
   (cofactors assumed available) use MetaCyc ids, so their entries were matched to model
-  metabolites with MetaNetX. A few unclear cases are settled in `config/manual_mapping.tsv`.
+  metabolites with MetaNetX. A few unclear cases are settled in `config/manual_mapping.csv`.
   - Medium = `seeds.txt` with glucose as the only carbon source; vitamins at trace uptake.
   - Cofactors = `artefacts.txt`, in every compartment.
 

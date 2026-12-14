@@ -1,7 +1,7 @@
 """Translate MetaCyc compound ids (seeds.txt, artefacts.txt) into draft-model metabolites.
 
 Order of precedence, recorded for every match as `method`:
-  1. manual   - a reviewed decision in config/manual_mapping.tsv (can also reject a match)
+  1. manual   - a reviewed decision in config/manual_mapping.csv (can also reject a match)
   2. metacyc  - the model metabolite's own metacyc.compound annotation
   3. metanetx - MetaCyc id -> MetaNetX id (chem_xref) == the model's metanetx.chemical
                 annotation, after following MetaNetX's renamed ids (chem_depr)
@@ -58,11 +58,11 @@ class MetaNetX:
 
 
 def read_manual(path: str | Path) -> dict[str, tuple[str | None, str]]:
-    """{metacyc_id: (model_name or None, reason)} from config/manual_mapping.tsv."""
+    """{metacyc_id: (model_name or None, reason)} from config/manual_mapping.csv."""
     with open(path) as fh:
         rows = [line for line in fh if line.strip() and not line.startswith("#")]
     manual = {}
-    for row in csv.DictReader(rows, delimiter="\t"):
+    for row in csv.DictReader(rows):
         name = row["model_name"].strip()
         manual[row["metacyc_id"].strip()] = (None if name == "-" else name, row["reason"].strip())
     return manual

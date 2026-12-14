@@ -6,6 +6,10 @@ inputs:
   seeds: data/raw/seeds.txt                       # medium (metacyc ids)
   artefacts: data/raw/artefacts.txt               # cofactors assumed available (metacyc ids)
 
+organism:                                         # label of the draft (it inherited r. toruloides)
+  name: Phaffia draft model (Xanthophyllomyces dendrorhous)
+  ncbi_taxid: "5421"                              # x. dendrorhous; phaffia rhodozyma would be 264483
+
 prepared:                                         # written by step 1 (compartment in metabolite names)
   draft_model: data/processed/draft.xml
   template_model: data/processed/template.xml
@@ -13,7 +17,7 @@ prepared:                                         # written by step 1 (compartme
 metanetx:
   dir: data/external/mnx/4.5                      # only used to translate seeds.txt / artefacts.txt
 
-manual_mapping: config/manual_mapping.tsv          # reviewed cases metanetx cannot decide
+manual_mapping: config/manual_mapping.csv          # reviewed cases metanetx cannot decide
 
 medium:
   exclude: [MALTOSE, SUCROSE, L-ARABINOSE, CELLOBIOSE, BETA-D-FRUCTOSE, D-Xylopyranose]   # glucose only

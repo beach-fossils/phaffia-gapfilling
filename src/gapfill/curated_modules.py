@@ -20,10 +20,10 @@ GAPFILL_SOURCE_KEY = "gapfill_source"
 
 
 def _rows(path: str | Path) -> list[dict[str, str]]:
-    """Read a tab-separated config table, skipping `#` comments and blank lines."""
+    """Read a csv config table, skipping `#` comments and blank lines."""
     with open(path) as fh:
         lines = [ln for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
-    return list(csv.DictReader(lines, delimiter="\t"))
+    return list(csv.DictReader(lines))
 
 
 

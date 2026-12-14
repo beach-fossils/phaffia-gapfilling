@@ -7,7 +7,7 @@ Follows biomeneco's own entry point (MenecoRunner.read_model_and_run_gap_filling
      and maintenance (NGAM) relaxed to 0, because the draft cannot make ATP and would otherwise
      be infeasible for BioISO and FBA. Validation (step 3) restores it.
   2. create_trnas_reactions  - sinks for the free tRNAs released by the protein reaction
-  3. create_sink             - one per cofactor in data/processed/sinks.tsv
+  3. create_sink             - one per cofactor in data/processed/sinks.csv
   4. identify_seeds          - from the open exchange reactions and the sinks
   5. identify_targets        - BioISO on the biomass reaction: what the draft cannot produce
   6. GapFiller.from_folder   - with the R. toruloides GEM as universal model
@@ -40,9 +40,9 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
-def read_tsv(path: Path) -> list[dict]:
+def read_csv(path: Path) -> list[dict]:
     with open(path) as fh:
-        return list(csv.DictReader(fh, delimiter="\t"))
+        return list(csv.DictReader(fh))
 
 
 def git_head(path: Path) -> str:
@@ -73,7 +73,7 @@ def main() -> int:
 
     # 1. the model biomeneco reads -------------------------------------------------------------
     draft = cobra.io.read_sbml_model(str(cfg.path("prepared.draft_model")))
-    medium = read_tsv(processed / "medium.tsv")
+    medium = read_csv(processed / "medium.csv")
     for exchange in draft.exchanges:
         exchange.lower_bound = 0.0
     for row in medium:
@@ -87,7 +87,7 @@ def main() -> int:
     started = time.time()
     model = Model(cobra.io.read_sbml_model(str(processing / "model.xml")), objective_function_id=objective)
     model.create_trnas_reactions(cfg.get("model.protein_pool_name"))
-    sinks = read_tsv(processed / "sinks.tsv")
+    sinks = read_csv(processed / "sinks.csv")
     for row in sinks:
         model.create_sink(row["metabolite_id"])
     model.identify_seeds()
@@ -116,7 +116,7 @@ def main() -> int:
         "inputs_sha256": {str(p.relative_to(cfg.root)): sha256(p) for p in (
             cfg.path("inputs.draft_model"), cfg.path("inputs.template_model"),
             cfg.path("inputs.seeds"), cfg.path("inputs.artefacts"), cfg.path("manual_mapping"),
-            processed / "medium.tsv", processed / "sinks.tsv", processed / "cofactors.json")},
+            processed / "medium.csv", processed / "sinks.csv", processed / "cofactors.json")},
         "parameters": {
             "objective_function_id": objective,
             "protein_id": cfg.get("model.protein_pool_name"),

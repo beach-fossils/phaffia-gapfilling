@@ -24,8 +24,8 @@ CONFIG_DIR = ROOT / "config"
 @pytest.fixture(scope="module")
 def module():
     return load_module(
-        CONFIG_DIR / "astaxanthin_metabolites.tsv",
-        CONFIG_DIR / "astaxanthin_module.tsv",
+        CONFIG_DIR / "astaxanthin_metabolites.csv",
+        CONFIG_DIR / "astaxanthin_module.csv",
         name="astaxanthin",
     )
 

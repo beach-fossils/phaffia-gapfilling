@@ -1,4 +1,4 @@
-# New metabolites introduced by config/astaxanthin_module.tsv.
+# New metabolites introduced by config/astaxanthin_module.csv.
 # Formulae and charges are needed so the module can be mass/charge balance checked.
 # All are neutral carotenoids. Compartment: c (cytosol), matching beta-carotene m_0117.
 #
@@ -7,8 +7,8 @@
 # checked, and guessing a cross-reference is worse than having none. Fill them in
 # from a lookup (MetaNetX/KEGG) before publishing the model.
 #
-metabolite_id	name	formula	charge	compartment	metacyc
-ax_echi	echinenone	C40H54O	0	c	CPD-7850
-ax_3hecho	3-hydroxyechinenone	C40H54O2	0	c	CPD-7860
-ax_phoen	phoenicoxanthin (adonirubin)	C40H52O3	0	c	CPD-7849
-ax_astax	(3S,3'S)-astaxanthin	C40H52O4	0	c	CPD-7847
+metabolite_id,name,formula,charge,compartment,metacyc
+ax_echi,echinenone,C40H54O,0,c,CPD-7850
+ax_3hecho,3-hydroxyechinenone,C40H54O2,0,c,CPD-7860
+ax_phoen,phoenicoxanthin (adonirubin),C40H52O3,0,c,CPD-7849
+ax_astax,"(3S,3'S)-astaxanthin",C40H52O4,0,c,CPD-7847

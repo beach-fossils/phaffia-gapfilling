@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """Step 1 - prepare biomeneco's inputs from your files.
 
-  seeds.txt     -> data/processed/medium.tsv   which draft exchange reactions to open, and how far
-  artefacts.txt -> data/processed/sinks.tsv    cofactors assumed available (biomeneco 'sinks')
-  both          -> data/processed/unmatched.tsv  everything that could not be used, with the reason
+  seeds.txt     -> data/processed/medium.csv   which draft exchange reactions to open, and how far
+  artefacts.txt -> data/processed/sinks.csv    cofactors assumed available (biomeneco 'sinks')
+  both          -> data/processed/unmatched.csv  everything that could not be used, with the reason
   draft, template -> data/processed/draft.xml, template.xml   compartment added to metabolite
                                                  names ("ATP" -> "ATP [cytoplasm]"); ids unchanged
   biomeneco's utilities/cofactors.json (KEGG ids)
@@ -19,6 +19,7 @@ Usage: python scripts/01_prepare_inputs.py [--config config/config.yaml]
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
@@ -35,11 +36,11 @@ def first_column(path: Path) -> list[str]:
     return [line.split("\t")[0].strip() for line in path.read_text().splitlines() if line.strip()]
 
 
-def write_tsv(path: Path, header: list[str], rows: list[list]) -> None:
-    with open(path, "w") as fh:
-        fh.write("\t".join(header) + "\n")
-        for row in rows:
-            fh.write("\t".join(str(x) for x in row) + "\n")
+def write_csv(path: Path, header: list[str], rows: list[list]) -> None:
+    with open(path, "w", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(header)
+        writer.writerows(rows)
 
 
 def main() -> int:
@@ -86,7 +87,7 @@ def main() -> int:
                 medium[exchange.id][4] += f",{metacyc_id}"
                 continue
             medium[exchange.id] = [exchange.id, met.id, met.name, bound, metacyc_id, method, role]
-    write_tsv(out / "medium.tsv",
+    write_csv(out / "medium.csv",
               ["exchange_id", "metabolite_id", "name", "lower_bound", "metacyc_ids", "method", "role"],
               sorted(medium.values()))
 
@@ -102,10 +103,10 @@ def main() -> int:
             [m for m in mets if m.compartment == "c"]
         for met in mets:
             sinks.setdefault(met.id, [met.id, met.name, met.compartment, metacyc_id, method])
-    write_tsv(out / "sinks.tsv", ["metabolite_id", "name", "compartment", "metacyc_id", "method"],
+    write_csv(out / "sinks.csv", ["metabolite_id", "name", "compartment", "metacyc_id", "method"],
               sorted(sinks.values()))
 
-    write_tsv(out / "unmatched.tsv", ["file", "metacyc_id", "reason"], unmatched)
+    write_csv(out / "unmatched.csv", ["file", "metacyc_id", "reason"], unmatched)
 
     # --- biomeneco's cofactor list, in model ids ----------------------------------------------
     # biomeneco keys cofactors.json by KEGG compound id. Its additional-seed step looks the
@@ -126,10 +127,13 @@ def main() -> int:
              len(medium), sum(len(r[4].split(",")) for r in medium.values()))
     log.info("sinks: %d metabolites (%d cofactors, all compartments=%s)",
              len(sinks), len({r[1] for r in sinks.values()}), all_compartments)
-    log.info("not used: %d entries, see %s", len(unmatched), out / "unmatched.tsv")
+    log.info("not used: %d entries, see %s", len(unmatched), out / "unmatched.csv")
 
     # --- models with the compartment in metabolite names (after translation, which matches
     #     on the original names) ----------------------------------------------------------------
+    # the draft inherited the r. toruloides name and taxonomy from its template
+    draft.name = cfg.get("organism.name")
+    draft.annotation["taxonomy"] = cfg.get("organism.ncbi_taxid")
     for name, model in (("draft", draft), ("template", template)):
         changed = add_compartment_to_names(model)
         cobra.io.write_sbml_model(model, str(out / f"{name}.xml"))
