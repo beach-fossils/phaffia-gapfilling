@@ -2,7 +2,6 @@
 biomeneco/
 # generated
 results/
-data/interim/
 data/external/
 *.lp
 *.log
