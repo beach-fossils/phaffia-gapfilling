@@ -2,7 +2,7 @@
 # Formulae and charges are needed so the module can be mass/charge balance checked.
 # All are neutral carotenoids. Compartment: c (cytosol), matching beta-carotene m_0117.
 #
-# MetaCyc ids were read directly out of data/raw/metacyc_23.0.padmet (verified).
+# MetaCyc ids were read directly out of data/raw/previous_attempt/metacyc_23.0.padmet (verified).
 # KEGG/ChEBI are deliberately left empty: they are not in the padmet cross-refs we
 # checked, and guessing a cross-reference is worse than having none. Fill them in
 # from a lookup (MetaNetX/KEGG) before publishing the model.
