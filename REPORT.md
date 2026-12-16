@@ -1,6 +1,6 @@
 # Report: gapfilling the Phaffia draft model with biomeneco
 
-Everything that was done, in order. For how to run the workflow see `README.md`.
+What I did, in order. For how to run the workflow see `README.md`.
 
 ## 1. Starting point
 
@@ -12,37 +12,37 @@ Everything that was done, in order. For how to run the workflow see `README.md`.
 
 ## 2. Approach
 
-- **biomeneco is the core.** We use the copy in `biomeneco/`, which has its bugs fixed, and run
-  it following its own `MenecoRunner` steps.
+- **biomeneco is the core.** I use the copy in `biomeneco/`, where I fixed its bugs, and run it
+  following its own `MenecoRunner` steps.
 - **Candidate reactions come from the curated *R. toruloides* model.** The draft was built from
-  this model, so both use the same ids and the models themselves needed no id translation.
-- **Only your two input files were translated.** `seeds.txt` (medium) and `artefacts.txt`
-  (cofactors assumed available) use MetaCyc ids, so their entries were matched to model
-  metabolites with MetaNetX. A few unclear cases are settled in `config/manual_mapping.csv`.
+  this model, so both use the same ids and I did not have to translate the models themselves.
+- **I only translated two input files.** `seeds.txt` (medium) and `artefacts.txt` (cofactors
+  assumed available) use MetaCyc ids, so I matched their entries to model metabolites with
+  MetaNetX. I settled a few unclear cases by hand in `config/manual_mapping.csv`.
   - Medium = `seeds.txt` with glucose as the only carbon source; vitamins at trace uptake.
   - Cofactors = `artefacts.txt`, in every compartment.
 
-## 3. What was done
+## 3. What I did
 
-1. **Project set up**: read-only raw data, git, a pinned environment, one config file, and one
+1. **Set up the project**: read-only raw data, git, a pinned environment, one config file, and one
    command (`run_workflow.py`).
-2. **Inputs prepared** (step `prepare`): the medium (15 uptakes) and the cofactor list (82). The
-   compartment was added to metabolite names, e.g. "ATP [cytoplasm]".
-3. **Draft explored** (`notebooks/1_explore_draft.ipynb`).
+2. **Prepared the inputs** (step `prepare`): the medium (15 uptakes) and the cofactor list (82). I
+   also added the compartment to metabolite names, e.g. "ATP [cytoplasm]".
+3. **Explored the draft** (`notebooks/1_explore_draft.ipynb`).
    - 38 of 60 biomass parts are blocked.
    - **11 reactions the reference cannot grow without are missing from the draft.**
-4. **biomeneco fixed.** It had bugs that stopped it from running or gave wrong results, and a few
+4. **Fixed biomeneco.** It had bugs that stopped it from running or gave wrong results, and a few
    parts that only worked with KEGG-style ids. Each fix is a separate commit on branch
    `feat/namespace-agnostic`.
-5. **biomeneco run** (step `gapfill`).
+5. **Ran biomeneco** (step `gapfill`).
    - It added **10 reactions**, but the model did not grow yet.
    - biomeneco checks whether metabolites can be *reached*, not whether mass and energy balance,
      so some gaps stay invisible to it.
-6. **FBA gapfilling step** (step `fba`, cobra's `GapFiller`).
+6. **Added an FBA gapfilling step** (step `fba`, cobra's `GapFiller`).
    - It finds the smallest set of extra *R. toruloides* reactions with which the model actually
      grows.
-   - It added **12 reactions**. The result was verified by rebuilding the model.
-7. **Validated** (`notebooks/2_validate.ipynb`).
+   - It added **12 reactions**, and I verified the result by rebuilding the model.
+7. **Validated the result** (`notebooks/2_validate.ipynb`).
 
 ## 4. Result
 
