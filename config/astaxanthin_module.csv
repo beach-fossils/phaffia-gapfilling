@@ -1,4 +1,5 @@
-# Astaxanthin biosynthesis module for Xanthophyllomyces dendrorhous (Phaffia rhodozyma)
+# Astaxanthin biosynthesis module for Phaffia rhodozyma (the literature below uses the synonym
+# Xanthophyllomyces dendrorhous)
 #
 # WHY THIS IS A HAND-CURATED MODULE AND NOT GAPFILLED:
 # astaxanthin is absent from rhto-GEM (R. toruloides makes torulene/torularhodin

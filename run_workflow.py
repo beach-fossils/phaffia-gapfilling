@@ -1,10 +1,8 @@
 #!/usr/bin/env python
-"""Run the whole workflow, or some of its steps, in order.
+"""Run the gapfilling workflow, or some of its steps, in order.
 
-  conda run -n biomeneco_samantha python run_workflow.py                  # everything
-  conda run -n biomeneco_samantha python run_workflow.py gapfill finalise # only these steps
-
-Steps: prepare, explore, gapfill, finalise, fba, validate
+  python run_workflow.py                       # prepare, gapfill, finalise, fba
+  python run_workflow.py gapfill fba           # only these steps
 """
 from __future__ import annotations
 
@@ -21,12 +19,10 @@ MNX_URL = "https://www.metanetx.org/ftp/4.5/"
 MNX_CHECKSUMS = ROOT / "config/metanetx_4.5.sha256"
 
 STEPS = {
-    "prepare": ["scripts/01_prepare_inputs.py"],                          # medium, sinks, cofactors, models
-    "explore": ["scripts/run_notebook.py", "notebooks/1_explore_draft.ipynb"],  # draft vs template
-    "gapfill": ["scripts/02_run_biomeneco.py", "--run-id", RUN_ID],       # biomeneco
-    "finalise": ["scripts/03_finalise.py", "--run-id", RUN_ID],           # restore NGAM, list additions
-    "fba": ["scripts/04_fba_gapfill.py", "--run-id", RUN_ID],             # FBA gapfilling on top of biomeneco
-    "validate": ["scripts/run_notebook.py", "notebooks/2_validate.ipynb"],  # gapfilled model vs template
+    "prepare": ["scripts/01_prepare_inputs.py"],                 # medium, sinks, cofactors, models
+    "gapfill": ["scripts/02_run_biomeneco.py", "--run-id", RUN_ID],   # biomeneco
+    "finalise": ["scripts/03_finalise.py", "--run-id", RUN_ID],       # restore NGAM, list additions
+    "fba": ["scripts/04_fba_gapfill.py", "--run-id", RUN_ID],         # FBA gapfilling on top of biomeneco
 }
 
 
@@ -39,8 +35,7 @@ def ensure_metanetx() -> None:
         if not path.exists():
             print(f"downloading {name} ...")
             urllib.request.urlretrieve(MNX_URL + name, path)
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        if digest != expected:
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             sys.exit(f"checksum mismatch for {path}")
 
 
@@ -56,6 +51,7 @@ def main() -> int:
             ensure_metanetx()
         print(f"=== {step} ===", flush=True)
         subprocess.run([sys.executable, *STEPS[step]], cwd=ROOT, check=True)
+    print("\ndone. the final model is results/biomass/final_model_fba.xml")
     return 0
 
 

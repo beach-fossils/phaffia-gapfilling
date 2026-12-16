@@ -1,6 +1,6 @@
 # Gapfilling the Phaffia draft model with biomeneco
 
-Goal: make the Phaffia (*Xanthophyllomyces dendrorhous*) draft model grow on a minimal glucose
+Goal: make the *Phaffia rhodozyma* draft model grow on a minimal glucose
 medium using biomeneco. Astaxanthin production comes next.
 
 **What was done and what came out of it: [`REPORT.md`](REPORT.md).** This file is how to run it.
@@ -53,10 +53,18 @@ separate install is required; see [`biomeneco/CHANGES.md`](biomeneco/CHANGES.md)
 | step | what it does | output |
 |---|---|---|
 | `prepare` | medium from `seeds.txt` (glucose as only carbon source), sinks from `artefacts.txt` (MetaCyc → model ids via MetaNetX), compartment added to metabolite names | `data/processed/` |
-| `explore` | the draft before gapfilling, compared with the template | `notebooks/1_explore_draft.ipynb` |
 | `gapfill` | biomeneco, following its own `MenecoRunner` steps | `results/biomass/biomeneco_inputs/`, `biomeneco_outputs/` |
 | `finalise` | maintenance restored, added reactions listed | `results/biomass/final_model.xml`, `added_reactions.csv` |
 | `fba` | smallest set of extra template reactions with which the model grows (cobra `GapFiller`, each answer verified) | `results/biomass/final_model_fba.xml`, `fba_gapfill.csv` |
-| `validate` | the gapfilled model compared with the template | `notebooks/2_validate.ipynb` |
+
+## Notebooks
+
+Written by hand, not produced by the workflow. They read what the workflow wrote, and running one
+fills in its outputs again:
+
+```
+python scripts/run_notebook.py notebooks/1_explore_draft.ipynb   # the draft before gapfilling
+python scripts/run_notebook.py notebooks/2_validate.ipynb        # the result vs the reference
+```
 
 Tests: `conda run -n biomeneco_samantha python -m pytest tests`

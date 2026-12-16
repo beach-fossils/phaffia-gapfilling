@@ -39,4 +39,4 @@ def test_no_growth_without_glucose(model):
 
 
 def test_labelled_as_phaffia(model):
-    assert model.annotation.get("taxonomy") == "5421"
+    assert model.annotation.get("taxonomy") == "264483"

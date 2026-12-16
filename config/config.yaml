@@ -7,8 +7,8 @@ inputs:
   artefacts: data/raw/artefacts.txt               # cofactors assumed available (metacyc ids)
 
 organism:                                         # label of the draft (it inherited r. toruloides)
-  name: Phaffia draft model (Xanthophyllomyces dendrorhous)
-  ncbi_taxid: "5421"                              # x. dendrorhous; phaffia rhodozyma would be 264483
+  name: Phaffia rhodozyma draft model
+  ncbi_taxid: "264483"                            # ncbi merged 5421 (x. dendrorhous) into this one
 
 prepared:                                         # written by step 1 (compartment in metabolite names)
   draft_model: data/processed/draft.xml
