@@ -34,8 +34,9 @@ What I did, in order. For how to run the workflow see `README.md`.
    - 38 of 60 biomass parts are blocked.
    - **11 reactions the reference cannot grow without are missing from the draft.**
 4. **Fixed biomeneco.** It had bugs that stopped it from running or gave wrong results, and a few
-   parts that only worked with KEGG-style ids. Each fix is a separate commit on branch
-   `feat/namespace-agnostic`.
+   parts that only worked with KEGG-style ids. My copy is in `biomeneco/`, so the workflow runs
+   against the version it needs; `biomeneco/CHANGES.md` lists every change. The upstream
+   repository is untouched.
 5. **Ran biomeneco** (step `gapfill`).
    - It added **10 reactions**, but the model did not grow yet.
    - biomeneco checks whether metabolites can be *reached*, not whether mass and energy balance,
