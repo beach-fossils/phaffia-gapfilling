@@ -11,142 +11,142 @@
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment id="v" constant="true"/>
-      <compartment id="e" constant="true"/>
-      <compartment id="c" constant="true"/>
       <compartment id="m" constant="true"/>
-      <compartment id="n" constant="true"/>
-      <compartment id="mm" constant="true"/>
+      <compartment id="c" constant="true"/>
+      <compartment id="e" constant="true"/>
+      <compartment id="erm" constant="true"/>
       <compartment id="er" constant="true"/>
       <compartment id="p" constant="true"/>
-      <compartment id="vm" constant="true"/>
-      <compartment id="gm" constant="true"/>
-      <compartment id="ce" constant="true"/>
       <compartment id="lp" constant="true"/>
-      <compartment id="erm" constant="true"/>
+      <compartment id="v" constant="true"/>
+      <compartment id="gm" constant="true"/>
+      <compartment id="n" constant="true"/>
+      <compartment id="vm" constant="true"/>
+      <compartment id="ce" constant="true"/>
+      <compartment id="mm" constant="true"/>
     </listOfCompartments>
     <listOfSpecies>
-      <species id="M_s_3883" compartment="v" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0805" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3881" compartment="v" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0714" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1374" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1537" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1617" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1203" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1582" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0533" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1596" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0565" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0398" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1489" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3321" compartment="mm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3831" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0687" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1604" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0534" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1208" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1397" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1205" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0753" compartment="v" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1623" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1845" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3342" compartment="vm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1606" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3359" compartment="gm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0435" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1589" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0395" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0399" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1587" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1618" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2856" compartment="ce" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0452" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1204" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1210" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3827" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0394" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1201" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1214" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1607" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2953" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1211" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1610" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0752" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1207" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0716" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1612" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1593" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0439" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1206" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2840" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0531" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_0709" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1621" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0420" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0032" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1612" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1468" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0716" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0710" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2785" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_0751" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2952" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2820" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1154" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1199" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1211" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1490" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2953" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3883" compartment="v" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1587" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1607" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1600" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3825" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0755" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1610" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2840" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3987" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0714" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1616" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3826" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_1602" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_1200" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1535" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1468" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1608" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_3360" compartment="gm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1488" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1583" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3849" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3826" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0532" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3825" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0756" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0437" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2785" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3843" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3324" compartment="ce" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0796" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1199" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1622" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1620" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1202" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1590" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1215" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3987" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1487" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0420" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1535" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0395" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1589" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_2799" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2831" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3824" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1591" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1213" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2800" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0530" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_3341" compartment="vm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1616" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1324" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1598" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0438" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0715" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1438" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0434" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1277" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1600" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_2818" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1585" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0710" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1203" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3359" compartment="gm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1622" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0437" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1590" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1582" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1620" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1204" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_1212" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0755" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0529" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0397" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0750" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1619" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1594" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_1490" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0754" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species id="M_s_0925" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1488" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3824" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0753" compartment="v" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2952" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0534" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0438" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1215" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2831" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0032" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_1614" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3342" compartment="vm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3849" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0754" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1598" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1206" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1154" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1208" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1596" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0533" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0532" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1213" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3324" compartment="ce" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0398" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0756" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1210" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1604" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1623" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0925" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3881" compartment="v" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1606" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0435" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1617" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1583" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3831" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0452" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1594" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1277" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2818" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1201" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1621" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0752" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3321" compartment="mm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1608" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1438" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1324" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1202" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0529" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1487" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2820" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1619" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0565" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2800" compartment="erm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3843" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0750" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0397" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1214" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1585" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1489" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0530" compartment="er" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0805" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1397" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1205" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_2856" compartment="ce" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0434" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1593" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0439" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3827" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species id="M_s_1198" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1207" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0715" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1374" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0531" compartment="lp" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1618" compartment="n" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_3341" compartment="vm" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0394" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0399" compartment="p" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0687" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1845" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1591" compartment="c" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_1537" compartment="m" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="M_s_0796" compartment="e" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
     </listOfSpecies>
     <listOfParameters>
       <parameter sboTerm="SBO:0000626" id="cobra_default_lb" value="-1000" constant="true"/>

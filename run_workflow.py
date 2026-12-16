@@ -17,6 +17,8 @@ RUN_ID = "biomass"
 MNX_DIR = ROOT / "data/external/mnx/4.5"
 MNX_URL = "https://www.metanetx.org/ftp/4.5/"
 MNX_CHECKSUMS = ROOT / "config/metanetx_4.5.sha256"
+import yaml  # noqa: E402  (only to read the log path for the closing message)
+LOG_FILE = ROOT / yaml.safe_load(open(ROOT / "config/config.yaml")).get("log_file", "logs/workflow.log")
 
 STEPS = {
     "prepare": ["scripts/01_prepare_inputs.py"],                 # medium, sinks, cofactors, models
@@ -52,6 +54,7 @@ def main() -> int:
         print(f"=== {step} ===", flush=True)
         subprocess.run([sys.executable, *STEPS[step]], cwd=ROOT, check=True)
     print("\ndone. the final model is results/biomass/final_model_fba.xml")
+    print(f"log: {LOG_FILE.relative_to(ROOT)}")
     return 0
 
 

@@ -19,7 +19,7 @@ from pathlib import Path
 import cobra
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gapfill.config import load_config  # noqa: E402
+from gapfill.config import load_config, setup_logging  # noqa: E402
 
 
 def growth(model):
@@ -34,6 +34,7 @@ def main() -> int:
     args = parser.parse_args()
     cfg = load_config(args.config)
     run_dir = cfg.results_dir / args.run_id
+    log = setup_logging(cfg.log_file)
 
     draft = cobra.io.read_sbml_model(str(cfg.path("prepared.draft_model")))
     template = cobra.io.read_sbml_model(str(cfg.path("prepared.template_model")))
@@ -86,7 +87,8 @@ def main() -> int:
         "ngam_lower_bound": ngam_value,
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
-    print(json.dumps(summary, indent=2))
+    log.info("finalise: %d reactions added by biomeneco | growth %s",
+             summary["reactions_added"], summary["growth"])
     return 0
 
 

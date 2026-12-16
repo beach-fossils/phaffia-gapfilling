@@ -34,7 +34,7 @@ from pathlib import Path
 import cobra
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gapfill.config import load_config  # noqa: E402
+from gapfill.config import load_config, setup_logging  # noqa: E402
 
 
 def sha256(path: Path) -> str:
@@ -71,6 +71,7 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
     processed = cfg.root / "data/processed"
     objective = cfg.get("model.objective")
+    log = setup_logging(cfg.log_file)
 
     # 1. the model biomeneco reads -------------------------------------------------------------
     draft = cobra.io.read_sbml_model(str(cfg.path("prepared.draft_model")))
@@ -140,7 +141,7 @@ def main() -> int:
         },
     }
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
-    print(json.dumps(manifest["counts"], indent=2))
+    log.info("gapfill done in %s s | %s", manifest["seconds"], manifest["counts"])
     return 0
 
 

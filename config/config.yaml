@@ -44,3 +44,4 @@ biomeneco:
 
 solver: gurobi
 results_dir: results
+log_file: logs/workflow.log               # every step appends here

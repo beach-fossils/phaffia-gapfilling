@@ -6,6 +6,9 @@ gapfiller for the smallest set of missing template reactions with which the mode
 grows (biomass + energy cost, maintenance on, no free supplies). Every answer is verified
 by rebuilding the model.
 
+It asks for a few equally small answers to show whether the choice is forced; the first is the
+one used, the others are recorded.
+
 Writes results/<run_id>/: final_model_fba.xml, fba_gapfill.csv
 """
 from __future__ import annotations
@@ -19,10 +22,10 @@ import pandas as pd
 from cobra.flux_analysis.gapfilling import GapFiller
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gapfill.config import load_config  # noqa: E402
+from gapfill.config import load_config, setup_logging  # noqa: E402
 
 MIN_GROWTH_FRACTION = 0.5   # must grow at least half as fast as the template on the same medium
-ALTERNATIVES = 3            # how many alternative solutions to ask for
+ALTERNATIVES = 3            # ask for this many equally small answers, to see if the choice is forced
 
 
 def prepare(model, medium, cfg):
@@ -46,6 +49,7 @@ def main() -> int:
     args = parser.parse_args()
     cfg = load_config()
     run_dir = cfg.results_dir / args.run_id
+    log = setup_logging(cfg.log_file)
     medium = pd.read_csv(cfg.root / "data/processed/medium.csv")
 
     template = prepare(cobra.io.read_sbml_model(str(cfg.path("prepared.template_model"))), medium, cfg)
@@ -57,7 +61,8 @@ def main() -> int:
 
     candidates = cobra.Model("candidates")
     candidates.add_reactions([r.copy() for r in template.reactions if r.id not in model.reactions])
-    print(f"growth now {growth(model):.4g}; required {min_growth:.4g}; candidates {len(candidates.reactions)}")
+    log.info("growth now %.4g; required %.4g; candidates %d",
+             growth(model), min_growth, len(candidates.reactions))
 
     filler = GapFiller(model, candidates, lower_bound=min_growth, demand_reactions=False,
                        integer_threshold=1e-9)
@@ -73,19 +78,21 @@ def main() -> int:
         for x in ids:
             rows.append((i, x, template.reactions.get_by_id(x).name,
                          template.reactions.get_by_id(x).gene_reaction_rule, round(verified, 5)))
-        print(f"solution {i}: {len(ids)} reactions, verified growth {verified:.4g}")
+        log.info("alternative %d of %d: %d reactions, verified growth %.4g%s",
+                 i, ALTERNATIVES, len(ids), verified, "  <- used" if i == 1 else "")
     table = pd.DataFrame(rows, columns=["solution", "reaction", "name", "template_gene_rule", "verified_growth"])
     table["genome_evidence"] = "pending"
     table.to_csv(run_dir / "fba_gapfill.csv", index=False)
 
     good = table[table.verified_growth >= min_growth * (1 - 1e-6)]
     if good.empty:
-        print("no verified solution")
+        log.error("no verified solution")
         return 1
     chosen = good[good.solution == good.solution.min()].reaction.tolist()
     model.add_reactions([template.reactions.get_by_id(x).copy() for x in chosen])
     cobra.io.write_sbml_model(model, str(run_dir / "final_model_fba.xml"))
-    print(f"wrote final_model_fba.xml: biomeneco's model + {len(chosen)} reactions, growth {growth(model):.4g}")
+    log.info("wrote final_model_fba.xml: biomeneco's model + %d reactions, growth %.4g",
+             len(chosen), growth(model))
     return 0
 
 

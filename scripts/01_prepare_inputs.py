@@ -50,7 +50,7 @@ def main() -> int:
     cfg = load_config(args.config)
     out = cfg.root / "data/processed"
     out.mkdir(parents=True, exist_ok=True)
-    log = setup_logging(out / "01_prepare_inputs.log")
+    log = setup_logging(cfg.log_file)
 
     draft = cobra.io.read_sbml_model(str(cfg.path("inputs.draft_model")))
     translator = Translator(draft, MetaNetX.load(cfg.path("metanetx.dir")),

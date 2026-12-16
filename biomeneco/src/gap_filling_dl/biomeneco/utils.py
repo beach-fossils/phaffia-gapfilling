@@ -177,7 +177,9 @@ def write_metabolites_to_sbml(file_name: str, save_path: str, metabolites: List[
         compartment.
     """
 
-    model = cobra.Model()
+    # named after the file: an unnamed model writes an empty SBML id, which cobra reports
+    # as "'' is not a valid SBML 'SId'" every time the file is written or read
+    model = cobra.Model(os.path.splitext(file_name)[0])
     metabolite_cobra_metabolite_objects = []
     metabolites = set(metabolites)
     for metabolite_id, compartment in metabolites:
