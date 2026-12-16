@@ -37,7 +37,7 @@ def main() -> int:
 
     draft = cobra.io.read_sbml_model(str(cfg.path("prepared.draft_model")))
     template = cobra.io.read_sbml_model(str(cfg.path("prepared.template_model")))
-    model = cobra.io.read_sbml_model(str(run_dir / "biomeneco/gapfilled_model.xml"))
+    model = cobra.io.read_sbml_model(str(run_dir / "biomeneco_outputs/gapfilled_model.xml"))
     model.solver = cfg.solver
     model.objective = cfg.get("model.growth")
 

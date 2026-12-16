@@ -1,12 +1,12 @@
 {
   "run_id": "biomass",
-  "finished_utc": "2026-12-16T13:38:12+00:00",
-  "seconds": 57,
+  "finished_utc": "2026-12-16T13:49:24+00:00",
+  "seconds": 56,
   "biomeneco": {
     "repository": "/Users/jdmoura/Desktop/biomeneco_samantha/biomeneco",
-    "commit": "3f69889-dirty"
+    "commit": "71aaf2d-dirty"
   },
-  "project_commit": "3f69889-dirty",
+  "project_commit": "71aaf2d-dirty",
   "inputs_sha256": {
     "data/raw/phaffia_draft.sbml": "9c63d29291e8a24f",
     "data/raw/rhto_gem_v1.3.0.sbml": "0ab69ca3b9d4fbaf",

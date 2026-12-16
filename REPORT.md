@@ -2,6 +2,8 @@
 
 What I did, in order. For how to run the workflow see `README.md`.
 
+![workflow](docs/workflow.svg)
+
 ## 1. Starting point
 
 | | |

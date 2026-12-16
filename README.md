@@ -3,6 +3,8 @@
 Goal: make the Phaffia (*Xanthophyllomyces dendrorhous*) draft model grow on a minimal glucose
 medium using biomeneco. Astaxanthin production comes next.
 
+![workflow](docs/workflow.svg)
+
 ## Run
 
 ```
@@ -29,7 +31,7 @@ Needs a Gurobi licence. MetaNetX 4.5 is downloaded automatically and checked aga
 |---|---|---|
 | `prepare` | medium from `seeds.txt` (glucose as only carbon source), sinks from `artefacts.txt` (MetaCyc → model ids via MetaNetX), compartment added to metabolite names | `data/processed/` |
 | `explore` | the draft before gapfilling, compared with the template | `notebooks/1_explore_draft.ipynb` |
-| `gapfill` | biomeneco, following its own `MenecoRunner` steps | `results/biomass/biomeneco/` |
+| `gapfill` | biomeneco, following its own `MenecoRunner` steps | `results/biomass/biomeneco_outputs/` |
 | `finalise` | maintenance restored, added reactions listed | `results/biomass/final_model.xml`, `added_reactions.csv` |
 | `fba` | smallest set of extra template reactions with which the model grows (cobra `GapFiller`, each answer verified) | `results/biomass/final_model_fba.xml`, `fba_gapfill.csv` |
 | `validate` | the gapfilled model compared with the template | `notebooks/2_validate.ipynb` |

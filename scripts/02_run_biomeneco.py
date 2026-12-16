@@ -3,7 +3,7 @@
 
 Follows biomeneco's own entry point (MenecoRunner.read_model_and_run_gap_filling) step by step:
 
-  1. the model biomeneco reads (processing/model.xml) = the draft with the medium from step 1
+  1. the model biomeneco reads (biomeneco_inputs/model.xml) = the draft with the medium from step 1
      and maintenance (NGAM) relaxed to 0, because the draft cannot make ATP and would otherwise
      be infeasible for BioISO and FBA. Validation (step 3) restores it.
   2. create_trnas_reactions  - sinks for the free tRNAs released by the protein reaction
@@ -13,8 +13,9 @@ Follows biomeneco's own entry point (MenecoRunner.read_model_and_run_gap_filling
   6. GapFiller.from_folder   - with the R. toruloides GEM as universal model
   7. GapFiller.run           - meneco: minimal completion, then biomeneco's own checks
 
-Writes results/<run_id>/: processing/ (biomeneco's inputs), biomeneco/ (its outputs:
-gapfilled_model.xml, gapfilling_report.json) and manifest.json.
+Writes results/<run_id>/: biomeneco_inputs/ (the four files biomeneco reads: model.xml,
+model_seeds.xml, model_targets.xml, universal_model.xml), biomeneco_outputs/ (gapfilled_model.xml,
+gapfilling_report.json) and manifest.json.
 
 Usage: python scripts/02_run_biomeneco.py [--run-id ID] [--config config/config.yaml]
 """
@@ -65,7 +66,7 @@ def main() -> int:
     biomeneco_repo = Path(gap_filling_dl.__file__).resolve().parents[2]
 
     run_dir = cfg.results_dir / args.run_id
-    processing, output = run_dir / "processing", run_dir / "biomeneco"
+    processing, output = run_dir / "biomeneco_inputs", run_dir / "biomeneco_outputs"
     processing.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
     processed = cfg.root / "data/processed"
