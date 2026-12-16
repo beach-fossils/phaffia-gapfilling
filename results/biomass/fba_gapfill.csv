@@ -1,0 +1,37 @@
+solution,reaction,name,template_gene_rule,verified_growth,genome_evidence
+1,r_0243,C-8 sterol isomerase,RHTO_02709,0.04161,pending
+1,r_0312,cysteine synthase,RHTO_02616,0.04161,pending
+1,r_0327,dCTP deaminase,RHTO_00239,0.04161,pending
+1,r_0438,ferrocytochrome-c:oxygen oxidoreductase,COX1 and COX2 and COX3 and RHTO_00755 and RHTO_05208 and RHTO_04577 and RHTO_01605 and RHTO_03666 and RHTO_01854 and RHTO_06415 and RHTO_06298 and RHTO_04910,0.04161,pending
+1,r_0883,phosphoadenylyl-sulfate reductase (thioredoxin),RHTO_03771 and RHTO_06542,0.04161,pending
+1,r_2540,"phosphatidylglycerolphosphate synthase (1-16:0, 2-18:1), mitochondrial membrane",RHTO_04998,0.04161,pending
+1,r_2546,"PGP phosphatase (1-16:0, 2-18:1), mitochondrial membrane",RHTO_07538,0.04161,pending
+1,r_2576,"CL synthase (1-16:0, 2-18:1, 3-16:0, 4-18:1), mitochondrial membrane",RHTO_02172,0.04161,pending
+1,r_2704,"MLCL (2-18:1, 3-16:0, 4-18:1):PC (1-16:0, 2-18:1) acyltransferase, mitochondrial membrane",RHTO_01948,0.04161,pending
+1,t_0173,"DAG lipase (1-18:0, 2-18:2), lipid particle",RHTO_00361,0.04161,pending
+1,t_0276,"MLCL (1-18:1, 2-18:1, 4-18:1):PC (1-16:0, 2-18:1) acyltransferase, mitochondrial membrane",RHTO_01948,0.04161,pending
+1,t_0525,"PI synthase (1-18:0, 2-18:1), endoplasmic reticulum membrane",RHTO_02741,0.04161,pending
+2,r_0243,C-8 sterol isomerase,RHTO_02709,0.04162,pending
+2,r_0438,ferrocytochrome-c:oxygen oxidoreductase,COX1 and COX2 and COX3 and RHTO_00755 and RHTO_05208 and RHTO_04577 and RHTO_01605 and RHTO_03666 and RHTO_01854 and RHTO_06415 and RHTO_06298 and RHTO_04910,0.04162,pending
+2,r_0813,O-acetylhomoserine (thiol)-lyase,RHTO_02616,0.04162,pending
+2,r_0883,phosphoadenylyl-sulfate reductase (thioredoxin),RHTO_03771 and RHTO_06542,0.04162,pending
+2,r_0973,ribonucleoside-triphosphate reductase (UTP),RHTO_03771,0.04162,pending
+2,r_3302,"DAG lipase (1-18:0, 2-18:1), lipid particle",RHTO_00361,0.04162,pending
+2,t_0158,"CL synthase (1-18:0, 2-18:1, 3-18:0, 4-18:2), mitochondrial membrane",RHTO_02172,0.04162,pending
+2,t_0277,"MLCL (1-18:1, 2-18:1, 4-18:2):PC (1-16:0, 2-18:1) acyltransferase, mitochondrial membrane",RHTO_01948,0.04162,pending
+2,t_0289,"MLCL (2-18:1, 3-18:0, 4-18:2):PC (1-16:0, 2-18:1) acyltransferase, mitochondrial membrane",RHTO_01948,0.04162,pending
+2,t_0394,"PGP phosphatase (1-18:0, 2-18:2), mitochondrial membrane",RHTO_07538,0.04162,pending
+2,t_0400,"phosphatidylglycerolphosphate synthase (1-18:0, 2-18:2), mitochondrial membrane",RHTO_04998,0.04162,pending
+2,t_0526,"PI synthase (1-18:0, 2-18:2), endoplasmic reticulum membrane",RHTO_02741,0.04162,pending
+3,r_0243,C-8 sterol isomerase,RHTO_02709,0.04161,pending
+3,r_0326,dCMP deaminase,RHTO_00239,0.04161,pending
+3,r_0438,ferrocytochrome-c:oxygen oxidoreductase,COX1 and COX2 and COX3 and RHTO_00755 and RHTO_05208 and RHTO_04577 and RHTO_01605 and RHTO_03666 and RHTO_01854 and RHTO_06415 and RHTO_06298 and RHTO_04910,0.04161,pending
+3,r_0813,O-acetylhomoserine (thiol)-lyase,RHTO_02616,0.04161,pending
+3,r_0883,phosphoadenylyl-sulfate reductase (thioredoxin),RHTO_03771 and RHTO_06542,0.04161,pending
+3,r_3246,"lysoPA phosphatase (18:0), vacuolar membrane",RHTO_05653,0.04161,pending
+3,t_0147,"CL synthase (1-16:0, 2-18:1, 3-16:0, 4-18:3), mitochondrial membrane",RHTO_02172,0.04161,pending
+3,t_0278,"MLCL (1-18:1, 2-18:1, 4-18:3):PC (1-16:0, 2-18:1) acyltransferase, mitochondrial membrane",RHTO_01948,0.04161,pending
+3,t_0284,"MLCL (2-18:1, 3-16:0, 4-18:3):PC (1-16:0, 2-18:1) acyltransferase, mitochondrial membrane",RHTO_01948,0.04161,pending
+3,t_0392,"PGP phosphatase (1-16:0, 2-18:3), mitochondrial membrane",RHTO_07538,0.04161,pending
+3,t_0398,"phosphatidylglycerolphosphate synthase (1-16:0, 2-18:3), mitochondrial membrane",RHTO_04998,0.04161,pending
+3,t_0527,"PI synthase (1-18:0, 2-18:3), endoplasmic reticulum membrane",RHTO_02741,0.04161,pending

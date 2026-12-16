@@ -1,0 +1,11 @@
+reaction_id,name,equation,compartments,in_template,template_gene_rule,genome_evidence
+r_0015,"2,5-diamino-6-ribosylamino-4(3H)-pyrimidinone 5'-phosphate reductase (NADPH)","2,5-diamino-4-hydroxy-6-(5-phosphoribosylamino)pyrimidine [cytoplasm] + H+ [cytoplasm] + NADPH [cytoplasm] --> 2,5-diamino-6-(5-phosphono)ribitylamino-4(3H)-pyrimidinone [cytoplasm] + NADP(+) [cytoplasm]",c,True,RHTO_04544,pending
+r_0038,"3,4-dihydroxy-2-butanone-4-phosphate synthase",D-ribulose 5-phosphate [cytoplasm] --> 2-hydroxy-3-oxobutyl phosphate [cytoplasm] + formate [cytoplasm] + H+ [cytoplasm],c,True,RHTO_05534,pending
+r_0564,imidazoleglycerol-phosphate dehydratase,D-erythro-1-(imidazol-4-yl)glycerol 3-phosphate [cytoplasm] --> 3-(imidazol-4-yl)-2-oxopropyl dihydrogen phosphate [cytoplasm] + H2O [cytoplasm],c,True,RHTO_02077,pending
+r_0678,L-aminoadipate-semialdehyde dehydrogenase (NADPH),ATP [cytoplasm] + H+ [cytoplasm] + L-2-aminoadipate [cytoplasm] + NADPH [cytoplasm] --> AMP [cytoplasm] + diphosphate [cytoplasm] + L-allysine [cytoplasm] + NADP(+) [cytoplasm],c,True,RHTO_01494 and RHTO_06911,pending
+r_0909,phosphoribosyl-AMP cyclohydrolase,1-(5-phosphoribosyl)-5'-AMP [cytoplasm] + H2O [cytoplasm] --> 1-(5-phospho-D-ribosyl)-5-[(5-phospho-D-ribosylamino)methylideneamino]imidazole-4-carboxamide [cytoplasm],c,True,RHTO_00514,pending
+r_0910,phosphoribosyl-ATP pyrophosphatase,5-phosphoribosyl-ATP [cytoplasm] + H2O [cytoplasm] --> 1-(5-phosphoribosyl)-5'-AMP [cytoplasm] + diphosphate [cytoplasm] + H+ [cytoplasm],c,True,RHTO_00514,pending
+r_0938,prephenate dehydratase,H+ [cytoplasm] + prephenate [cytoplasm] --> carbon dioxide [cytoplasm] + H2O [cytoplasm] + keto-phenylpyruvate [cytoplasm],c,True,RHTO_03474,pending
+r_0957,pyrroline-5-carboxylate reductase,1-pyrroline-5-carboxylate [cytoplasm] + 2.0 H+ [cytoplasm] + NADPH [cytoplasm] --> L-proline [cytoplasm] + NADP(+) [cytoplasm],c,True,RHTO_04419,pending
+r_1083,uroporphyrinogen-III synthase,preuroporphyrinogen [cytoplasm] --> H2O [cytoplasm] + uroporphyrinogen III [cytoplasm],c,True,RHTO_03383,pending
+r_1667,bicarbonate formation,carbon dioxide [cytoplasm] + H2O [cytoplasm] <=> bicarbonate [cytoplasm] + H+ [cytoplasm],c,True,RHTO_04980,pending
