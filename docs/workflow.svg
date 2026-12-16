@@ -91,12 +91,11 @@
   <text x="686" y="190" class="n">deleting each reaction of the curated</text>
   <text x="686" y="208" class="n">model and seeing what growth needs</text>
 
-  <rect class="box nb" x="670" y="628" width="286" height="118"/>
+  <rect class="box nb" x="670" y="628" width="286" height="100"/>
   <text x="686" y="650" class="h">notebook 2 &#183; validate</text>
   <text x="686" y="670" class="t">9 of the 11 essential gaps: biomeneco</text>
   <text x="686" y="688" class="t">the other 2: the fba step</text>
-  <text x="686" y="706" class="t">grows on 11 carbon sources (ref. 52)</text>
-  <text x="686" y="728" class="t">not a copy of the reference model</text>
+  <text x="686" y="706" class="t">not a copy of the reference model</text>
 
   <!-- arrows -->
   <path class="flow" d="M174 166 V 190"/>

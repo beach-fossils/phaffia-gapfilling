@@ -81,7 +81,6 @@ growth without a carbon source.
 - From the validation:
   - glucose enters glycolysis, but its lower part carries no flux, because phosphoglycerate
     mutase is missing; energy comes from respiration;
-  - the model grows on 11 carbon sources (the reference: 52);
   - it is not a copy of the reference: 21 of the 455 reactions the reference uses are absent.
 
 ## 5. Open points
