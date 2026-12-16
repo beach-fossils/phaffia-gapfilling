@@ -86,7 +86,8 @@ growth without a carbon source.
 
 - Check whether the 22 added reactions make sense biologically for Phaffia.
 - Phosphoglycerate mutase is missing, so the lower part of glycolysis carries no flux.
-- Astaxanthin: the pathway module is ready (`config/astaxanthin_*`) but not yet added.
+- Astaxanthin: the pathway module is ready (`config/astaxanthin_*`), but I still have to add it to
+  the model and check that it produces astaxanthin.
 
 ## 6. Reproduce
 

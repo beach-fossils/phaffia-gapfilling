@@ -57,4 +57,5 @@ Needs a Gurobi licence. MetaNetX 4.5 is downloaded automatically and checked aga
 
 - Check whether the 22 added reactions make sense biologically for Phaffia.
 - Phosphoglycerate mutase is missing, so the lower part of glycolysis carries no flux.
-- Astaxanthin: the pathway module is ready (`config/astaxanthin_*`) but not yet added.
+- Astaxanthin: the pathway module is ready (`config/astaxanthin_*`), still to be added to the model
+  and checked that it produces astaxanthin.
